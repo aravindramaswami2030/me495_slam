@@ -17,6 +17,7 @@ install(DIRECTORY
   urdf
   meshes
   config
+  images
   DESTINATION share/${PROJECT_NAME}/
 )
 
