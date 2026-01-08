@@ -3,4 +3,4 @@
 * Winter 2026
 # Package List
 This repository consists of several ROS packages
-- <PACKAGE1> - <one sentence description># slam-aravindramaswami2030
+- nuturtle_description - This package modifies the turtlebot_burger package and allows multiple robots of different colors to be displayed
