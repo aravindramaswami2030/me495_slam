@@ -12,6 +12,6 @@
         <param name="robot_description" value="$(command '$(exec-in-pkg xacro xacro) $(find-pkg-share nuturtle_description)/urdf/turtlebot3_burger.urdf.xacro color:=$(var color)')"/>
         <param name="frame_prefix" value="$(var color)/" />
     </node>
-    <node pkg="rviz2" exec="rviz2" args="-d $(find-pkg-share nuturtle_description)/config/load_$(var color).rviz" namespace="$(var color)" if="$(eval '\'$(var use_rviz)\'==\'true\'')"/>
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuturtle_description)/config/load_$(var color).rviz" namespace="$(var color)" if="$(eval '\'$(var use_rviz)\'==\'true\'')"/>
     
 </launch>

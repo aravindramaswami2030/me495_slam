@@ -22,5 +22,5 @@
     <node pkg="tf2_ros" exec="static_transform_publisher" args="--x 0 --y 0.5 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id green/greenbase_footprint"/>
     <node pkg="tf2_ros" exec="static_transform_publisher" args="--x -0.5 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id blue/bluebase_footprint"/>
     <node pkg="tf2_ros" exec="static_transform_publisher" args="--x 0 --y -1.0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id purple/purplebase_footprint"/>
-    <node pkg="rviz2" exec="rviz2" args="-d $(find-pkg-share nuturtle_description)/config/basic_all.rviz"/>
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuturtle_description)/config/basic_all.rviz"/>
 </launch>
