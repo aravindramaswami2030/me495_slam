@@ -1,7 +1,7 @@
 #include "turtlelib/geometry2d.hpp"
 #include<cmath>
 #include<iostream>
-
+#include<stdexcept>
 namespace turtlelib {
     Vector2D operator-(const Point2D & head, const Point2D & tail){
         return {head.x - tail.x, head.y - tail.y};
@@ -13,11 +13,14 @@ namespace turtlelib {
 
     Vector2D normalize(Vector2D in) {
         auto mag = std::sqrt(in.x * in.x + in.y * in.y);
+        if (in.x == 0.0 && in.y == 0.0){
+            throw std::invalid_argument("Cannot input zero vecto for normalization");
+        }
         return {in.x/mag, in.y/mag};
     }
 
     std::ostream & operator<<(std::ostream & os, const Vector2D & v) {
-        return os << "[" << v.x << "," << v.y << "]";
+        return os << "[" << v.x << ", " << v.y << "]";
     }
 
     std::istream & operator>>(std::istream & is, Point2D & p) {
@@ -47,7 +50,8 @@ namespace turtlelib {
             }
         }
         else {
-            is >> p.x >> p.y;
+            auto comma = ',';
+            is >> p.x >> comma >> p.y;
         }
         return is;
     }
@@ -79,7 +83,8 @@ namespace turtlelib {
             }
         }
         else {
-            is >> v.x >> v.y;
+            auto comma = ',';
+            is >> v.x >> comma >> v.y;
         }
         return is;
     }
