@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <iostream>
+#include <format>
 
 TEST_CASE("add operator", "[add]"){
     // test case 1 for addition
@@ -150,6 +151,25 @@ TEST_CASE("Input stream for a point", "[istream point]"){
     is = std::istringstream("a, b");
     is >> p1;
     REQUIRE(is.fail() == true);
+}
+
+TEST_CASE("Vector2D Formatter" "[vector2D Format]"){
+    auto v = turtlelib::Vector2D (4.3, -3.6);
+    auto v1 = turtlelib::Vector2D (-10.5, 13.6);
+    auto a = std::format("{}", v);
+    auto a1 = std::format("{}", v1);
+    REQUIRE(a == "[4.3, -3.6]");
+    REQUIRE(a1 == "[-10.5, 13.6]");
+}
+
+TEST_CASE("Point2D Formatter" "[Point2D Format]"){
+    auto v = turtlelib::Point2D (4.3, -3.6);
+    auto v1 = turtlelib::Point2D (-10.5, 13.6);
+    auto a = std::format("{}", v);
+    auto a1 = std::format("{}", v1);
+    REQUIRE(a == "(4.3, -3.6)");
+    REQUIRE(a1 == "(-10.5, 13.6)");
+    
 }
 
 

@@ -104,38 +104,39 @@ namespace turtlelib
 /// All floating-point format specifiers are honored and applied to both x and y.
 template<class CharT>
 class std::formatter<turtlelib::Point2D, CharT>
-{
-    std::formatter<double, CharT> T_formatter; // double formatter
+{   
+    private: 
+        std::formatter<double, CharT> T_formatter; // double formatter
+    public:
+        /// \brief Parse the format-spec, storing the results in *this so that
+        ///   they can be used for controlling how MyType is formatted
+        /// \param parse_ctx An std::basic_format_parse_Context<CharT>
+        ///   This contains .begin() and .end() iterators for all characters after
+        ///   the : in the format-spec (including the "}").  If the
+        ///   format-spec is empty (e.g., "{}") then .begin() == .end()
+        /// \returns std::basic_format_parse_context<CharT>::iterator
+        /// The iterator points to the character that is past the end of the
+        /// last character parsed by the parse function
+        /// If re-using a parser via inheritance, do not include this function here.
+        constexpr auto parse(auto & parse_ctx) 
+        {
+            return T_formatter.parse(parse_ctx);
+        }
 
-    /// \brief Parse the format-spec, storing the results in *this so that
-    ///   they can be used for controlling how MyType is formatted
-    /// \param parse_ctx An std::basic_format_parse_Context<CharT>
-    ///   This contains .begin() and .end() iterators for all characters after
-    ///   the : in the format-spec (including the "}").  If the
-    ///   format-spec is empty (e.g., "{}") then .begin() == .end()
-    /// \returns std::basic_format_parse_context<CharT>::iterator
-    /// The iterator points to the character that is past the end of the
-    /// last character parsed by the parse function
-    /// If re-using a parser via inheritance, do not include this function here.
-    constexpr auto parse(auto & parse_ctx) 
-    {
-        return T_formatter.parse(parse_ctx);
-    }
-
-    /// \brief Writes a string representation of t to the fmt_ctx range
-    /// \param t turtlelib::Point2D.
-    ///    (Note: this can also be taken by value instead of const &, if desired).
-    /// \param fmt_ctx An std::basic_format_context<LegacyOutputIterator, CharT>
-    ///    Contains an iterator to output characters to. There is no guarantee
-    ///    of what type LegacyOutputIterator is, so your code should not
-    ///    depend it being a particular iterator type
-    /// \returns std::basic_format_context<>::iterator. The iterator should
-    ///   point to one past the last output character (e.g., where the next
-    ///   character from whatever else is being added to the string should be inserted)
-    auto format(const turtlelib::Point2D & t, auto & fmt_ctx) const 
-    {
-        return std::format_to(fmt_ctx.out(), "({},{})", t.x, t.y);
-    }
+        /// \brief Writes a string representation of t to the fmt_ctx range
+        /// \param t turtlelib::Point2D.
+        ///    (Note: this can also be taken by value instead of const &, if desired).
+        /// \param fmt_ctx An std::basic_format_context<LegacyOutputIterator, CharT>
+        ///    Contains an iterator to output characters to. There is no guarantee
+        ///    of what type LegacyOutputIterator is, so your code should not
+        ///    depend it being a particular iterator type
+        /// \returns std::basic_format_context<>::iterator. The iterator should
+        ///   point to one past the last output character (e.g., where the next
+        ///   character from whatever else is being added to the string should be inserted)
+        auto format(const turtlelib::Point2D & t, auto & fmt_ctx) const 
+        {
+            return std::format_to(fmt_ctx.out(), "({}, {})", t.x, t.y);
+        }
 };
 
 /// \brief A formatter for Vector2D
@@ -144,36 +145,37 @@ class std::formatter<turtlelib::Point2D, CharT>
 template<class CharT>
 class std::formatter<turtlelib::Vector2D, CharT>
 {
-    std::formatter<double, CharT> T_formatter; // double formatter
+    private:
+        std::formatter<double, CharT> T_formatter; // double formatter
+    public:
+        /// \brief Parse the format-spec, storing the results in *this so that
+        ///   they can be used for controlling how MyType is formatted
+        /// \param parse_ctx An std::basic_format_parse_Context<CharT>
+        ///   This contains .begin() and .end() iterators for all characters after
+        ///   the : in the format-spec (including the "}").  If the
+        ///   format-spec is empty (e.g., "{}") then .begin() == .end()
+        /// \returns std::basic_format_parse_context<CharT>::iterator
+        /// The iterator points to the character that is past the end of the
+        /// last character parsed by the parse function
+        /// If re-using a parser via inheritance, do not include this function here.
+        constexpr auto parse(auto & parse_ctx) 
+        {
+            return T_formatter.parse(parse_ctx);
+        }
 
-    /// \brief Parse the format-spec, storing the results in *this so that
-    ///   they can be used for controlling how MyType is formatted
-    /// \param parse_ctx An std::basic_format_parse_Context<CharT>
-    ///   This contains .begin() and .end() iterators for all characters after
-    ///   the : in the format-spec (including the "}").  If the
-    ///   format-spec is empty (e.g., "{}") then .begin() == .end()
-    /// \returns std::basic_format_parse_context<CharT>::iterator
-    /// The iterator points to the character that is past the end of the
-    /// last character parsed by the parse function
-    /// If re-using a parser via inheritance, do not include this function here.
-    constexpr auto parse(auto & parse_ctx) 
-    {
-        return T_formatter.parse(parse_ctx);
-    }
-
-    /// \brief Writes a string representation of t to the fmt_ctx range
-    /// \param t turtlelib::Vector2d.
-    ///    (Note: this can also be taken by value instead of const &, if desired).
-    /// \param fmt_ctx An std::basic_format_context<LegacyOutputIterator, CharT>
-    ///    Contains an iterator to output characters to. There is no guarantee
-    ///    of what type LegacyOutputIterator is, so your code should not
-    ///    depend it being a particular iterator type
-    /// \returns std::basic_format_context<>::iterator. The iterator should
-    ///   point to one past the last output character (e.g., where the next
-    ///   character from whatever else is being added to the string should be inserted)
-    auto format(const turtlelib::Vector2D & t, auto & fmt_ctx) const 
-    {
-        return std::format_to(fmt_ctx.out(), "[{},{}]", t.x, t.y);
-    }
+        /// \brief Writes a string representation of t to the fmt_ctx range
+        /// \param t turtlelib::Vector2d.
+        ///    (Note: this can also be taken by value instead of const &, if desired).
+        /// \param fmt_ctx An std::basic_format_context<LegacyOutputIterator, CharT>
+        ///    Contains an iterator to output characters to. There is no guarantee
+        ///    of what type LegacyOutputIterator is, so your code should not
+        ///    depend it being a particular iterator type
+        /// \returns std::basic_format_context<>::iterator. The iterator should
+        ///   point to one past the last output character (e.g., where the next
+        ///   character from whatever else is being added to the string should be inserted)
+        auto format(const turtlelib::Vector2D & t, auto & fmt_ctx) const 
+        {
+            return std::format_to(fmt_ctx.out(), "[{}, {}]", t.x, t.y);
+        }
 };
 #endif
