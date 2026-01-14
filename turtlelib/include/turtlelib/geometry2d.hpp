@@ -135,7 +135,12 @@ class std::formatter<turtlelib::Point2D, CharT>
         ///   character from whatever else is being added to the string should be inserted)
         auto format(const turtlelib::Point2D & t, auto & fmt_ctx) const 
         {
-            return std::format_to(fmt_ctx.out(), "({}, {})", t.x, t.y);
+            fmt_ctx.advance_to(format_to(fmt_ctx.out(), "("));
+            fmt_ctx.advance_to(T_formatter.format(t.x, fmt_ctx));
+            fmt_ctx.advance_to(format_to(fmt_ctx.out(), ", "));
+            fmt_ctx.advance_to(T_formatter.format(t.y, fmt_ctx));
+            fmt_ctx.advance_to(format_to(fmt_ctx.out(), ")"));
+            return fmt_ctx.out();
         }
 };
 
@@ -175,7 +180,13 @@ class std::formatter<turtlelib::Vector2D, CharT>
         ///   character from whatever else is being added to the string should be inserted)
         auto format(const turtlelib::Vector2D & t, auto & fmt_ctx) const 
         {
-            return std::format_to(fmt_ctx.out(), "[{}, {}]", t.x, t.y);
+            fmt_ctx.advance_to(format_to(fmt_ctx.out(), "["));
+            fmt_ctx.advance_to(T_formatter.format(t.x, fmt_ctx));
+            fmt_ctx.advance_to(format_to(fmt_ctx.out(), ", "));
+            fmt_ctx.advance_to(T_formatter.format(t.y, fmt_ctx));
+            fmt_ctx.advance_to(format_to(fmt_ctx.out(), "]"));
+            return fmt_ctx.out();
+
         }
 };
 #endif

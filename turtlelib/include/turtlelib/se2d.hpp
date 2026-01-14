@@ -8,6 +8,7 @@
 /// NOTE: Include other needed headers here
 #include<format>
 #include "turtlelib/geometry2d.hpp"
+#include "turtlelib/angle.hpp"
 
 namespace turtlelib
 {
@@ -95,8 +96,8 @@ namespace turtlelib
         double rotation() const;
 
         /// \brief see std::formatter for the Transform2D
-        template<class CharT>
-        friend struct std::formatter<Transform2D, CharT>;
+        //template<class CharT>
+        //friend struct std::formatter<Transform2D, CharT>;
 
     };
 
@@ -130,8 +131,50 @@ namespace turtlelib
 /// format-spec values are accepted and apply to all numbers that
 /// are put into the string
 template<class CharT>
-class std::formatter<turtlelib::Transform2D, CharT>
+struct std::formatter<turtlelib::Transform2D, CharT>
 {
+    private:
+        std::formatter<double, CharT> double_fmt;
+        bool use_rad = true;
+        bool print_unit = false;
+    public:
+         constexpr auto parse(auto & ctx) { 
+            use_rad = true;
+            print_unit = false;
+            auto itr = ctx.begin();
+            // check if unit is degrees
+            if (itr != ctx.end() && (*itr == 'D' || *itr == 'R')){
+                use_rad = (*itr == 'R');
+                print_unit = true;
+                itr++;
+            }
+            ctx.advance_to(itr);
+            // parse rest of the string normally
+            return double_fmt.parse(ctx); 
+        }
+
+        auto format(const turtlelib::Transform2D & tf, auto & ctx) const {
+            ctx.advance_to(format_to(ctx.out(), "{{"));
+            if (print_unit) {
+                if (use_rad){
+                    ctx.advance_to(double_fmt.format(tf.rotation(), ctx));
+                    ctx.advance_to(format_to(ctx.out(), " [rad], "));
+                }
+                else {
+                    ctx.advance_to(double_fmt.format(turtlelib::rad2deg(tf.rotation()), ctx));
+                    ctx.advance_to(format_to(ctx.out(), " [deg], "));
+                }
+            }
+            else {
+                ctx.advance_to(double_fmt.format(tf.rotation(), ctx));
+                ctx.advance_to(format_to(ctx.out(), ", "));
+            }
+            ctx.advance_to(double_fmt.format(tf.translation().x, ctx));
+            ctx.advance_to(format_to(ctx.out(), " "));
+            ctx.advance_to(double_fmt.format(tf.translation().y, ctx));
+            ctx.advance_to(format_to(ctx.out(), "}}"));
+            return ctx.out();
+        }
 };
 
 /// \brief print the Twist2D as "<w [<unit>], x, y>"
@@ -143,7 +186,49 @@ class std::formatter<turtlelib::Transform2D, CharT>
 /// format-spec values are accepted and apply to all numbers inserted
 /// into the string.
 template<class CharT>
-class std::formatter<turtlelib::Twist2D, CharT>
-{
+struct std::formatter<turtlelib::Twist2D, CharT>
+{   
+    private:
+        std::formatter<double, CharT> double_fmt;
+        bool use_rad = true;
+        bool print_unit = false;
+    public:
+        constexpr auto parse(auto & ctx) { 
+            use_rad = true;
+            print_unit = false;
+            auto itr = ctx.begin();
+            // check if unit is degrees
+            if (itr != ctx.end() && (*itr == 'D' || *itr == 'R')){
+                use_rad = (*itr == 'R');
+                print_unit = true;
+                itr++;
+            }
+            ctx.advance_to(itr);
+            // parse rest of the string normally
+            return double_fmt.parse(ctx); 
+        }
+
+        auto format(const turtlelib::Twist2D & tw, auto & ctx) const {
+            ctx.advance_to(format_to(ctx.out(), "<"));
+            if (print_unit) {
+                if (use_rad){
+                    ctx.advance_to(double_fmt.format(tw.omega, ctx));
+                    ctx.advance_to(format_to(ctx.out(), " [rad/s], "));
+                }
+                else {
+                    ctx.advance_to(double_fmt.format(turtlelib::rad2deg(tw.omega), ctx));
+                    ctx.advance_to(format_to(ctx.out(), " [deg/s], "));
+                }
+            }
+            else {
+                ctx.advance_to(double_fmt.format(tw.omega, ctx));
+                ctx.advance_to(format_to(ctx.out(), ", "));
+            }
+            ctx.advance_to(double_fmt.format(tw.x, ctx));
+            ctx.advance_to(format_to(ctx.out(), ", "));
+            ctx.advance_to(double_fmt.format(tw.y, ctx));
+            ctx.advance_to(format_to(ctx.out(), ">"));
+            return ctx.out();
+        }
 };
 #endif

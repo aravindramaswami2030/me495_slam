@@ -20,12 +20,12 @@ namespace turtlelib {
 
     Transform2D::Transform2D(double radians) {
         v_trans = Vector2D(0,0);
-        v_rot = radians;
+        v_rot = normalize_angle(radians);
     }
 
     Transform2D::Transform2D(Vector2D trans, double radians){
         v_trans = trans;
-        v_rot = radians;
+        v_rot = normalize_angle(radians);
     }
 
     Point2D Transform2D::operator()(Point2D p) const {
@@ -47,6 +47,8 @@ namespace turtlelib {
         auto new_w = v.omega;
         auto new_vel_x = v_trans.y * v.omega + v.x * std::cos(v_rot) - v.y * std::sin(v_rot);
         auto new_vel_y = -v_trans.x * v.omega + v.x * std::sin(v_rot) + v.y * std::cos(v_rot);
+        auto new_twist = Twist2D (new_w, new_vel_x, new_vel_y);
+        return new_twist;
     }
 
     Transform2D Transform2D::inv() const {

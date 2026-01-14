@@ -160,6 +160,15 @@ TEST_CASE("Vector2D Formatter" "[vector2D Format]"){
     auto a1 = std::format("{}", v1);
     REQUIRE(a == "[4.3, -3.6]");
     REQUIRE(a1 == "[-10.5, 13.6]");
+
+    // test format specs are passed correctly 
+    auto b = turtlelib::Vector2D (4.3456, -3.6546);
+    auto c = std::format("{:.2f}", b);
+    auto c1 = std::format("{:.3f}", b);
+    auto c2 = std::format("{:.4f}", b);
+    REQUIRE(c == "[4.35, -3.65]");
+    REQUIRE(c1 == "[4.346, -3.655]");
+    REQUIRE(c2 == "[4.3456, -3.6546]");
 }
 
 TEST_CASE("Point2D Formatter" "[Point2D Format]"){
@@ -169,6 +178,15 @@ TEST_CASE("Point2D Formatter" "[Point2D Format]"){
     auto a1 = std::format("{}", v1);
     REQUIRE(a == "(4.3, -3.6)");
     REQUIRE(a1 == "(-10.5, 13.6)");
+
+    // test format specs are passed correctly 
+    auto b = turtlelib::Point2D (4.3456, -3.6546);
+    auto c = std::format("{:.2f}", b);
+    auto c1 = std::format("{:.3f}", b);
+    auto c2 = std::format("{:.4f}", b);
+    REQUIRE(c == "(4.35, -3.65)");
+    REQUIRE(c1 == "(4.346, -3.655)");
+    REQUIRE(c2 == "(4.3456, -3.6546)");
     
 }
 
