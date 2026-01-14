@@ -25,9 +25,11 @@ namespace turtlelib {
 
     std::istream & operator>>(std::istream & is, Point2D & p) {
         is >> std::ws; // remove all whitespace before input
+        auto temp_px = 0.0;
+        auto temp_py = 0.0;
         if (is.peek() == '('){
             is.get(); // remove ( from the stream
-            if(!(is >> p.x)){
+            if(!(is >> temp_px)){
                 return is;
             }
             is >> std::ws; // remove whitespace before ,
@@ -38,7 +40,7 @@ namespace turtlelib {
                 return is;
             }
             is.get(); // remove , from the stream
-            if(!(is >> p.y)){
+            if(!(is >> temp_py)){
                 return is;
             }
             is >> std::ws;
@@ -51,16 +53,22 @@ namespace turtlelib {
         }
         else {
             auto comma = ',';
-            is >> p.x >> comma >> p.y;
+            is >> temp_px >> comma >> temp_py;
+        }
+        if (!is.fail()){
+            p.x = temp_px;
+            p.y = temp_py;
         }
         return is;
     }
 
     std::istream & operator>>(std::istream & is, Vector2D & v) {
         is >> std::ws; // remove all whitespace before input
+        auto temp_v_x = 0.0;
+        auto temp_v_y = 0.0;
         if (is.peek() == '['){
             is.get(); // remove [ from the stream
-            if(!(is >> v.x)){
+            if(!(is >> temp_v_x)){
                 return is;
             }
             is >> std::ws; // remove whitespace before ,
@@ -71,7 +79,7 @@ namespace turtlelib {
                 return is;
             }
             is.get(); // remove , from the stream
-            if(!(is >> v.y)){
+            if(!(is >> temp_v_y)){
                 return is;
             }
             is >> std::ws;
@@ -84,7 +92,14 @@ namespace turtlelib {
         }
         else {
             auto comma = ',';
-            is >> v.x >> comma >> v.y;
+            is >> temp_v_x >> comma >> temp_v_y;
+            if (!is){
+                return is;
+            }
+        }
+        if (!is.fail()){
+            v.x = temp_v_x; 
+            v.y = temp_v_y;
         }
         return is;
     }

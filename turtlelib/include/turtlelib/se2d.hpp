@@ -40,6 +40,9 @@ namespace turtlelib
     /// \brief a rigid body transformation in 2 dimensions
     class Transform2D
     {
+    private:
+        Vector2D v_trans; // linear translation in x and y
+        double v_rot; // rotation about z axis
     public:
         /// \brief Create an identity transformation
         Transform2D();
@@ -127,7 +130,7 @@ namespace turtlelib
 /// format-spec values are accepted and apply to all numbers that
 /// are put into the string
 template<class CharT>
-std::formatter<Transform2D, CharT>
+class std::formatter<turtlelib::Transform2D, CharT>
 {
 };
 
@@ -140,7 +143,7 @@ std::formatter<Transform2D, CharT>
 /// format-spec values are accepted and apply to all numbers inserted
 /// into the string.
 template<class CharT>
-std::formatter<Twist2D, CharT>
+class std::formatter<turtlelib::Twist2D, CharT>
 {
 };
 #endif
