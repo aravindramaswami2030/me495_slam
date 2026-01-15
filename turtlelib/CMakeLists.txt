@@ -44,10 +44,13 @@ if(BUILD_TESTING)
     target_link_libraries(test_turtlelib_geometry2d Catch2::Catch2WithMain turtlelib)
     add_executable(test_turtlelib_se2d tests/test_se2d.cpp)
     target_link_libraries(test_turtlelib_se2d Catch2::Catch2WithMain turtlelib)
+    add_executable(test_turtlelib_svg tests/test_svg.cpp)
+    target_link_libraries(test_turtlelib_svg Catch2::Catch2WithMain turtlelib)
 
     # register the test with CTest, telling it what executable to run
     add_test(NAME test_turtlelib_geometry2d COMMAND test_turtlelib_geometry2d)
     add_test(NAME test_turtlelib_se2d COMMAND test_turtlelib_se2d)
+    add_test(NAME test_turtlelib_svg COMMAND test_turtlelib_svg)
 endif()
 
 
@@ -55,7 +58,7 @@ endif()
 # you don't need or want to.
 # name is the name of the library without the extension or lib prefix
 # name creates a cmake "target" (in this case the target is called "libname"
-add_library(turtlelib src/geometry2d.cpp src/se2d.cpp)
+add_library(turtlelib src/geometry2d.cpp src/se2d.cpp src/svg.cpp)
 
 # Use target_include_directories so that #include"mylibrary/header.hpp" works
 # The use of the <BUILD_INTERFACE> and <INSTALL_INTERFACE> is because when
