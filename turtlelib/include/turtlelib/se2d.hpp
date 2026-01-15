@@ -60,41 +60,40 @@ namespace turtlelib
         /// component
         /// \param trans - the translation
         /// \param radians - the rotation, in radians
-        Transform2D(Vector2D trans, double radians);
+        Transform2D(Vector2D trans, double radians); 
 
         /// \brief apply a transformation to a 2D Point
         /// \param p the point to transform
         /// \return a point in the new coordinate system
-        Point2D operator()(Point2D p) const;
+        Point2D operator()(Point2D p) const; 
 
         /// \brief apply a transformation to a 2D Vector
         /// \param v - the vector to transform
         /// \return a vector in the new coordinate system
-        Vector2D operator()(Vector2D v) const;
+        Vector2D operator()(Vector2D v) const; 
 
         /// \brief apply a transformation to a Twist2D (e.g. using the adjoint)
         /// \param v - the twist to transform
         /// \return a twist in the new coordinate system
-        Twist2D operator()(Twist2D v) const;
+        Twist2D operator()(Twist2D v) const; 
 
         /// \brief invert the transformation
         /// \return the inverse transformation.
-        Transform2D inv() const;
+        Transform2D inv() const; 
 
         /// \brief compose this transform with another and store the result
         /// in this object
         /// \param rhs - the first transform to apply
         /// \return a reference to the newly transformed operator
-        Transform2D & operator*=(const Transform2D & rhs);
+        Transform2D & operator*=(const Transform2D & rhs); 
 
         /// \brief the translational component of the transform
         /// \return the x,y translation
-        Vector2D translation() const;
+        Vector2D translation() const; 
 
         /// \brief get the angular displacement of the transform
         /// \return the angular displacement, in radians
-        double rotation() const;
-
+        double rotation() const; 
         /// \brief see std::formatter for the Transform2D
         //template<class CharT>
         //friend struct std::formatter<Transform2D, CharT>;

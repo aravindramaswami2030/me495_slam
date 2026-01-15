@@ -101,7 +101,7 @@ TEST_CASE("Input stream for a vector", "[istream vector]"){
     REQUIRE_THAT(v1.y, Catch::Matchers::WithinRel(3.6, 0.001));
     REQUIRE(is.fail() == false);
 
-    is = std::istringstream("-3.5, 3.6");
+    is = std::istringstream("-3.5 3.6");
     is >> v1;
     REQUIRE(is.fail() == false);
     REQUIRE_THAT(v1.x, Catch::Matchers::WithinRel(-3.5, 0.001));
@@ -115,7 +115,7 @@ TEST_CASE("Input stream for a vector", "[istream vector]"){
     is >> v1;
     REQUIRE(is.fail() == true);
 
-    is = std::istringstream("a, b");
+    is = std::istringstream("a b");
     is >> v1;
     REQUIRE(is.fail() == true);
 }
@@ -134,7 +134,7 @@ TEST_CASE("Input stream for a point", "[istream point]"){
     REQUIRE_THAT(p1.y, Catch::Matchers::WithinRel(3.6, 0.001));
     REQUIRE(is.fail() == false);
 
-    is = std::istringstream("-3.5, 3.6");
+    is = std::istringstream("-3.5 3.6");
     is >> p1;
     REQUIRE(is.fail() == false);
     REQUIRE_THAT(p1.x, Catch::Matchers::WithinRel(-3.5, 0.001));
@@ -144,11 +144,11 @@ TEST_CASE("Input stream for a point", "[istream point]"){
     is >> p1;
     REQUIRE(is.fail() == true);
 
-    is = std::istringstream("(-3.5,b)");
+    is = std::istringstream("(-3.5 b)");
     is >> p1;
     REQUIRE(is.fail() == true);
 
-    is = std::istringstream("a, b");
+    is = std::istringstream("a b");
     is >> p1;
     REQUIRE(is.fail() == true);
 }

@@ -52,8 +52,7 @@ namespace turtlelib {
             }
         }
         else {
-            auto comma = ',';
-            is >> temp_px >> comma >> temp_py;
+            is >> temp_px >> temp_py;
         }
         if (!is.fail()){
             p.x = temp_px;
@@ -91,8 +90,7 @@ namespace turtlelib {
             }
         }
         else {
-            auto comma = ',';
-            is >> temp_v_x >> comma >> temp_v_y;
+            is >> temp_v_x >> temp_v_y;
             if (!is){
                 return is;
             }

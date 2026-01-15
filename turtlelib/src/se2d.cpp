@@ -8,12 +8,12 @@
 
 namespace turtlelib {
     // implementing Trans2D Class
-    Transform2D::Transform2D() {
+    Transform2D::Transform2D() { 
         v_trans = Vector2D(0,0);
         v_rot = 0.0;
     }
 
-    Transform2D::Transform2D(Vector2D trans) {
+    Transform2D::Transform2D(Vector2D trans) { 
         v_trans = trans;
         v_rot = 0.0;
     }
@@ -23,7 +23,7 @@ namespace turtlelib {
         v_rot = normalize_angle(radians);
     }
 
-    Transform2D::Transform2D(Vector2D trans, double radians){
+    Transform2D::Transform2D(Vector2D trans, double radians){ 
         v_trans = trans;
         v_rot = normalize_angle(radians);
     }
@@ -35,7 +35,7 @@ namespace turtlelib {
         return new_point;
     }
 
-    Vector2D Transform2D::operator()(Vector2D v) const {
+    Vector2D Transform2D::operator()(Vector2D v) const { 
         auto new_v_x = v.x * std::cos(v_rot) - v.y * std::sin(v_rot);
         auto new_v_y = v.x * std::sin(v_rot) + v.y * std::cos(v_rot);
         auto new_vector = Vector2D (new_v_x, new_v_y);
@@ -60,7 +60,7 @@ namespace turtlelib {
         return new_transform;
     }
 
-    Transform2D & Transform2D::operator*=(const Transform2D & rhs) {
+    Transform2D & Transform2D::operator*=(const Transform2D & rhs) { 
         auto o_rot = v_rot; // store old value of the rotation
         v_rot = normalize_angle(rhs.rotation() + v_rot);
         v_trans.x =  rhs.v_trans.x * std::cos(o_rot) - rhs.v_trans.y * std::sin(o_rot) + v_trans.x;
@@ -68,16 +68,16 @@ namespace turtlelib {
         return *this;
     }
 
-    Vector2D Transform2D::translation() const {
+    Vector2D Transform2D::translation() const { 
         return v_trans;
     }
 
-    double Transform2D::rotation() const {
+    double Transform2D::rotation() const { 
         return v_rot;
     }
 
     // implementing *= between two frames
-    Transform2D operator*(Transform2D lhs, const Transform2D & rhs) {
+    Transform2D operator*(Transform2D lhs, const Transform2D & rhs) { 
         lhs *= rhs;
         return lhs;
     }
@@ -97,11 +97,10 @@ namespace turtlelib {
             }
             is >> std::ws; 
             // units were specified
-            char comma1,comma2,bracket3;
             if ((is.peek() == '[')){
-                char bracket1, bracket2;
-                is >> bracket1 >> unit >> bracket2 >> comma1 >> temp_x >> comma2 >> temp_y >> bracket3;
-                if (!is || (bracket1 != '[') || (bracket2 != ']') || (bracket3 != '>') || (comma1 != ',') || (comma2 != ',')){
+                char comma1,bracket1,bracket2;
+                is >> bracket1 >> unit >> temp_x >> comma1 >> temp_y >> bracket2;
+                if (!is || (bracket1 != '[') || (bracket2 != '>') || (comma1 != ',')){
                     is.setstate(std::ios::failbit);
                     return is;
                 }
@@ -109,8 +108,9 @@ namespace turtlelib {
             }
             // no unit specified
             else{
-                is >> comma1 >> temp_x >> comma2 >> temp_y >> bracket3;
-                if (!is || (comma1 != ',') || (comma2 != ',') || (bracket3 != '>')){
+                char comma1,comma2,bracket1;
+                is >> comma1 >> temp_x >> comma2 >> temp_y >> bracket1;
+                if (!is || (comma1 != ',') || (comma2 != ',') || (bracket1 != '>')){
                     is.setstate(std::ios::failbit);
                     return is;
                 }
@@ -125,9 +125,9 @@ namespace turtlelib {
             is >> std::ws;
             //unit specified
             if ((is.peek() == '[')){
-                char bracket1, bracket2;
-                is >> bracket1 >> unit >> bracket2 >> temp_x >> temp_y;
-                if (!is || (bracket1 != '[') || (bracket2 != ']')){
+                char bracket1;
+                is >> bracket1 >> unit >> temp_x >> temp_y;
+                if (!is || (bracket1 != '[')){
                     is.setstate(std::ios::failbit);
                     return is;
                 }
@@ -171,11 +171,10 @@ namespace turtlelib {
             }
             is >> std::ws; 
             // units were specified
-            char comma1,comma2,bracket3;
             if ((is.peek() == '[')){
-                char bracket1, bracket2;
-                is >> bracket1 >> unit >> bracket2 >> comma1 >> temp_x >> comma2 >> temp_y >> bracket3;
-                if (!is || (bracket1 != '[') || (bracket2 != ']') || (bracket3 != '}') || (comma1 != ',') || (comma2 != ',')){
+                char comma1,bracket1,bracket2;
+                is >> bracket1 >> unit >> temp_x >> comma1 >> temp_y >> bracket2;
+                if (!is || (bracket1 != '[') || (bracket2 != '}') || (comma1 != ',')){
                     is.setstate(std::ios::failbit);
                     return is;
                 }
@@ -183,8 +182,9 @@ namespace turtlelib {
             }
             // no unit specified
             else{
-                is >> comma1 >> temp_x >> comma2 >> temp_y >> bracket3;
-                if (!is || (comma1 != ',') || (comma2 != ',') || (bracket3 != '>')){
+                char comma1,comma2,bracket1;
+                is >> comma1 >> temp_x >> comma2 >> temp_y >> bracket1;
+                if (!is || (comma1 != ',') || (comma2 != ',') || (bracket1 != '}')){
                     is.setstate(std::ios::failbit);
                     return is;
                 }
@@ -199,9 +199,9 @@ namespace turtlelib {
             is >> std::ws;
             //unit specified
             if ((is.peek() == '[')){
-                char bracket1, bracket2;
-                is >> bracket1 >> unit >> bracket2 >> temp_x >> temp_y;
-                if (!is || (bracket1 != '[') || (bracket2 != ']')){
+                char bracket1;
+                is >> bracket1 >> unit >> temp_x >> temp_y;
+                if (!is || (bracket1 != '[')){
                     is.setstate(std::ios::failbit);
                     return is;
                 }
