@@ -1,0 +1,45 @@
+<svg width="8.500000in" height="11.000000in" viewBox="0 0 816.000000 1056.000000" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker
+     style="overflow:visible"
+     id="Arrow1Sstart"
+     refX="0.0"
+     refY="0.0"
+     orient="auto">
+       <path
+         transform="scale(0.2) translate(6,0)"
+         style="fill-rule:evenodd;fill:context-stroke;stroke:context-stroke;stroke-width:1.0pt"
+         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         />
+    </marker>
+</defs>            
+            
+
+<g>
+<line x1="504" x2="408" y1="528" y2="528" stroke="red" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<line x1="408" x2="408" y1="432" y2="528" stroke="green" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<text x="408" y="528">a</text>
+</g>
+
+
+<g>
+<line x1="569.2863914727592" x2="475.2" y1="446.52774424367414" y2="465.6" stroke="red" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<line x1="456.1277442436741" x2="475.2" y1="371.51360852724076" y2="465.6" stroke="green" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<text x="475.2" y="465.6">b</text>
+</g>
+
+
+<g>
+<line x1="786.0675580527663" x2="691.9811665800072" y1="549.5128199401612" y2="568.585075696487" stroke="red" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<line x1="672.9089108236813" x2="691.9811665800072" y1="474.4986842237279" y2="568.585075696487" stroke="green" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<text x="691.9811665800072" y="568.585075696487">c</text>
+</g>
+
+<circle cx="470.4" cy="474.24" r="3" stroke="purple" fill="purple" stroke-width="1" />
+<circle cx="401.5791774082927" cy="535.514162444732" r="3" stroke="brown" fill="brown" stroke-width="1" />
+<circle cx="209.57917740829274" cy="391.51416244473205" r="3" stroke="orange" fill="orange" stroke-width="1" />
+<line x1="540.3148898623743" x2="475.2" y1="536.1411306842389" y2="465.6" stroke="brown" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<line x1="590.4" x2="475.2" y1="590.4" y2="465.6" stroke="black" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<line x1="545.6976022505346" x2="408" y1="627.4256020069959" y2="528" stroke="purple" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+<line x1="807.1811665800072" x2="691.9811665800072" y1="693.3850756964871" y2="568.585075696487" stroke="orange" stroke-width="5" marker-start="url(#Arrow1Sstart)" /> />
+</svg>
