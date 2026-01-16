@@ -24,17 +24,8 @@ public:
     declare_parameter("rate", 100.0);
     rate = get_parameter("rate").as_double();
     publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
-    auto timer_callback =
-      [this]() -> void {
-        auto message = std_msgs::msg::UInt64();
-        message.data = timestep;
-        RCLCPP_INFO_STREAM(get_logger(), std::format("{}", message.data));
-        publisher_->publish(message);
-        timestep += 1.0/rate;
-      };
-      timer_ = create_timer(1.0ms/rate, timer_callback);
-
-      reset_service_ = this->create_service<std_srvs::srv::Empty>("~/reset",
+    timer_ = create_timer(1.0ms/rate, std::bind(&NuSimulator::timer_callback, this));
+    reset_service_ = this->create_service<std_srvs::srv::Empty>("~/reset",
         std::bind(&NuSimulator::reset_callback, this,std::placeholders::_1,std::placeholders::_2));
       
   }
@@ -49,6 +40,14 @@ private:
   void reset_callback(const std::shared_ptr<std_srvs::srv::Empty::Request>, std::shared_ptr<std_srvs::srv::Empty::Response>) {
     timestep = 0.0;
   }
+
+  void timer_callback () {
+    auto message = std_msgs::msg::UInt64();
+    message.data = timestep;
+    RCLCPP_INFO_STREAM(get_logger(), std::format("{}", message.data));
+    publisher_->publish(message);
+    timestep += 1.0/rate;
+  };
 };
 
 int main(int argc, char * argv[])
