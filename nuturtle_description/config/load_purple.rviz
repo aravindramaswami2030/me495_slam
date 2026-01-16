@@ -8,6 +8,7 @@ Panels:
         - /Status1
         - /Grid1
         - /PurpleRobot1
+        - /PurpleRobot1/Links1
       Splitter Ratio: 0.5
     Tree Height: 1227
   - Class: rviz_common/Selection
@@ -67,35 +68,35 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
-        purplebase_footprint:
+        base_footprint:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        purplebase_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        purplebase_scan:
+        base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        purplecaster_back_link:
+        base_scan:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        purpleimu_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        purplewheel_left_link:
+        caster_back_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        purplewheel_right_link:
+        imu_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        wheel_left_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_right_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -115,19 +116,19 @@ Visualization Manager:
       Frame Timeout: 15
       Frames:
         All Enabled: true
-        purple/purplebase_footprint:
+        purple/base_footprint:
           Value: true
-        purple/purplebase_link:
+        purple/base_link:
           Value: true
-        purple/purplebase_scan:
+        purple/base_scan:
           Value: true
-        purple/purplecaster_back_link:
+        purple/caster_back_link:
           Value: true
-        purple/purpleimu_link:
+        purple/imu_link:
           Value: true
-        purple/purplewheel_left_link:
+        purple/wheel_left_link:
           Value: true
-        purple/purplewheel_right_link:
+        purple/wheel_right_link:
           Value: true
       Marker Scale: 1
       Name: TF
@@ -135,24 +136,24 @@ Visualization Manager:
       Show Axes: true
       Show Names: false
       Tree:
-        purple/purplebase_footprint:
-          purple/purplebase_link:
-            purple/purplebase_scan:
+        purple/base_footprint:
+          purple/base_link:
+            purple/base_scan:
               {}
-            purple/purplecaster_back_link:
+            purple/caster_back_link:
               {}
-            purple/purpleimu_link:
+            purple/imu_link:
               {}
-            purple/purplewheel_left_link:
+            purple/wheel_left_link:
               {}
-            purple/purplewheel_right_link:
+            purple/wheel_right_link:
               {}
       Update Interval: 0
       Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: purple/purplebase_footprint
+    Fixed Frame: purple/base_footprint
     Frame Rate: 30
   Name: root
   Tools:
@@ -210,10 +211,10 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.810397744178772
+      Pitch: 0.5753979682922363
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 4.728586673736572
+      Yaw: 4.738586902618408
     Saved: ~
 Window Geometry:
   Displays:

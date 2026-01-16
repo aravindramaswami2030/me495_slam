@@ -11,6 +11,7 @@ namespace turtlelib {
     class SVG
     {
         private:
+            bool finalize_svg = false; // svg file is finalized
             std::string svg_string =
             R"SVG(<svg width="8.500000in" height="11.000000in" viewBox="0 0 816.000000 1056.000000" xmlns="http://www.w3.org/2000/svg">)SVG"
             R"SVG(
