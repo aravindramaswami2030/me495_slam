@@ -86,6 +86,7 @@ target_compile_features(turtlelib PUBLIC cxx_std_23)
 # Create an executable from the following source code files
 # The Name of the executable creates a cmake "target"
 add_executable(converter src/converter.cpp)
+add_executable(frame_main src/frame_main.cpp)
 
 # Use target_link_libraries to add dependencies to a "target"
 # (e.g., a library or executable)
@@ -95,9 +96,11 @@ add_executable(converter src/converter.cpp)
 # Because libname has PUBLIC cxx_std_23 as a compile feature
 # Name will also be compiled with c++23 as the standard.
 target_link_libraries(converter turtlelib)
+target_link_libraries(frame_main turtlelib)
 
-# install converter
+# install converter, frame_main
 install(TARGETS converter RUNTIME DESTINATION bin)
+install(TARGETS frame_main RUNTIME DESTINATION bin)
 
 # install the include files by copying the whole include directory
 install(DIRECTORY include/turtlelib DESTINATION include)
@@ -106,7 +109,7 @@ install(DIRECTORY include/turtlelib DESTINATION include)
 # Also create CMake Export called project_name-targets
 # The CMake Export contains files that allow other CMake projects
 # to find this project. It must be installed separately.
-install(TARGETS turtlelib EXPORT turtlelib-targets)
+install(TARGETS converter frame_main turtlelib EXPORT turtlelib-targets)
 
 # The project_name-targets created by install(TARGETS) needs to be installed.
 # install(EXPORT ...) will generate a file called project_name-config.cmake
