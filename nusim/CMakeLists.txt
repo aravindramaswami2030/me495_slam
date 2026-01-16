@@ -10,6 +10,10 @@ find_package(ament_cmake REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+
+add_executable(nusim src/nusim.cpp)
+target_link_libraries(nusim PUBLIC rclcpp::rclcpp ${std_msgs_TARGETS})
 
 # Install folders.
 install(DIRECTORY
@@ -18,6 +22,10 @@ install(DIRECTORY
   images
   DESTINATION share/${PROJECT_NAME}/
 )
+
+install(TARGETS
+  nusim
+  DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

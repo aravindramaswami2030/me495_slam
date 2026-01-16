@@ -3,7 +3,9 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/**",
+                "/opt/ros/kilted/include",
+                "/opt/ros/kilted/**"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/g++-14",
