@@ -2,10 +2,12 @@
 #include <memory>
 #include <string>
 #include <format>
-
+#include <vector>
+#include <stdexcept>
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
 #include "std_msgs/msg/u_int64.hpp"
+#include "std_msgs/msg/float64.hpp"
 #include "std_srvs/srv/empty.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
@@ -17,28 +19,23 @@
 
 using namespace std::chrono_literals;
 
-/* This example creates a subclass of Node and uses a fancy C++11 lambda
-* function to shorten the callback syntax, at the expense of making the
-* code somewhat more difficult to understand at first glance. */
-
 class NuSimulator : public rclcpp::Node
 {
 public:
   NuSimulator()
   : Node("nusimulator"), timestep(0)
   {
-    declare_parameter("rate", 100.0);
-    declare_parameter("x0", "0.0");
-    declare_parameter("y0", "0.0");
-    declare_parameter("theta0", ".0");
-    declare_parameter("arena_x", "5.0");
-    declare_parameter("arena_y", "5.0");
-    rate = get_parameter("rate").as_double();
-    x0 = get_parameter("x0").as_double();
-    y0 = get_parameter("y0").as_double();
-    arena_x = get_parameter("arena_x").as_double();
-    arena_y = get_parameter("arena_y").as_double();
-    theta0 = get_parameter("theta0").as_double();
+    // get all ros parameters
+    rate = declare_parameter("rate", 100.0);
+    x0 = declare_parameter("x0", 0.0);
+    y0 = declare_parameter("y0", 0.0);
+    theta0 = declare_parameter("theta0", 0.0);
+    arena_x = declare_parameter("arena_x", 5.0);
+    arena_y = declare_parameter("arena_y", 5.0);
+    obstacle_x = declare_parameter<std::vector<double>>("obstacles.x",std::vector<double>{});
+    obstacle_y = declare_parameter<std::vector<double>>("obstacles.y",std::vector<double>{});
+    obstacle_r = declare_parameter<double>("obstacles.r",0.0);
+    // setup true robot pose
     gt_pose.header.frame_id = "nusim/world";
     gt_pose.header.stamp = get_clock()->now();
     gt_pose.pose.position.x = x0;
@@ -47,16 +44,27 @@ public:
     tf2::Quaternion q;
     q.setRPY(0,0,theta0);
     gt_pose.pose.orientation = tf2::toMsg(q);
+    // timer publisher, reset service
     publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
     timer_ = create_timer(1.0ms/rate, std::bind(&NuSimulator::timer_callback, this));
     reset_service_ = this->create_service<std_srvs::srv::Empty>("~/reset",
-        std::bind(&NuSimulator::reset_callback, this,std::placeholders::_1,std::placeholders::_2));
+        std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,std::placeholders::_2));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
-    wall_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("visualization_marker", 1);
-
+    // set QoS profile to transient local
+    rclcpp::QoS qos(rclcpp::KeepLast(1));
+    qos.transient_local();
+    qos.reliable();
+    wall_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("~/real_walls", qos);
+    obstacle_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("~/real_obstacles", qos);
+    // ensure obstacle lists are valids
+    if (obstacle_x.size() != obstacle_y.size()) {
+      RCLCPP_ERROR_STREAM(get_logger(), "x and y lists for obstacle locations must be the same size");
+      throw std::runtime_error("x and y lists for obstacle locations must be the same size");
+    }
     // publish walls
-
+    draw_walls();
     // publish obstacles
+    draw_obstacles();
   }
 
 private:
@@ -67,14 +75,95 @@ private:
   double theta0;
   double arena_x;
   double arena_y;
+  std::vector<double> obstacle_x;
+  std::vector<double> obstacle_y;
+  double obstacle_r;
   geometry_msgs::msg::PoseStamped gt_pose;
   rclcpp::Publisher<std_msgs::msg::UInt64>::SharedPtr publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reset_service_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr wall_publisher_;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr obstacle_publisher_;
+
+  void draw_obstacles() {
+    auto obs_vec = std::vector<visualization_msgs::msg::Marker>();
+    for(std::size_t i = 0; i < obstacle_x.size(); i++) {
+      obs_vec.push_back(draw_cylinder(i + 4, obstacle_r, obstacle_x.at(i), obstacle_y.at(i)));
+    }
+    auto obs_marray = visualization_msgs::msg::MarkerArray();
+    obs_marray.markers = obs_vec;
+    obstacle_publisher_ -> publish(obs_marray);
+  }
+
+  void draw_walls() {
+    constexpr double wall_thickness = 0.125;
+    auto coords1 = std::vector<double> {-arena_x/2 - wall_thickness/2, 0.0}; //left wall
+    auto coords2 = std::vector<double> {arena_x/2 + wall_thickness/2, 0.0}; // right wall
+    auto coords3 = std::vector<double> {0.0, arena_y/2 + wall_thickness/2}; // top wall
+    auto coords4 = std::vector<double> {0.0, -arena_y/2 - wall_thickness/2}; // bottom wall
+    auto w1 = draw_wall(0, wall_thickness, arena_y, coords1);
+    auto w2 = draw_wall(1, wall_thickness, arena_y, coords2);
+    auto w3 = draw_wall(2, arena_x + 2*wall_thickness, wall_thickness, coords3);
+    auto w4 = draw_wall(3, arena_x + 2*wall_thickness, wall_thickness, coords4);
+    auto wall_vec = std::vector<visualization_msgs::msg::Marker> {w1, w2, w3, w4};
+    auto walls = visualization_msgs::msg::MarkerArray();
+    walls.markers = wall_vec;
+    wall_publisher_ -> publish(walls);
+  }
+
+  visualization_msgs::msg::Marker draw_wall(int m_id, double x_len, double y_len, const std::vector<double> & coords) {
+    auto m1 = visualization_msgs::msg::Marker();
+    m1.header.frame_id = "nusim/world";
+    m1.header.stamp = get_clock() -> now();
+    m1.id = m_id;
+    m1.ns = "red";
+    m1.type = visualization_msgs::msg::Marker::CUBE;
+    m1.action = visualization_msgs::msg::Marker::ADD;
+    m1.scale.x = x_len;
+    m1.scale.y = y_len;
+    m1.scale.z = 0.25;
+    m1.pose.position.x = coords.at(0);
+    m1.pose.position.y = coords.at(1);
+    m1.pose.position.z = 0.125;
+    m1.pose.orientation.x = 0.0;
+    m1.pose.orientation.y = 0.0;
+    m1.pose.orientation.z = 0.0;
+    m1.pose.orientation.w = 1.0;
+    m1.color.r = 1.0;
+    m1.color.g = 0.0;
+    m1.color.b = 0.0;
+    m1.color.a = 1.0;
+    return m1;
+  }
+
+  visualization_msgs::msg::Marker draw_cylinder(int m_id, double radius, double x, double y) {
+    auto c1 = visualization_msgs::msg::Marker();
+    c1.header.frame_id = "nusim/world";
+    c1.header.stamp = get_clock() -> now();
+    c1.id = m_id;
+    c1.ns = "red";
+    c1.type = visualization_msgs::msg::Marker::CYLINDER;
+    c1.action = visualization_msgs::msg::Marker::ADD;
+    c1.scale.x = radius*2;
+    c1.scale.y = radius*2;
+    c1.scale.z = 0.25;
+    c1.pose.position.x = x;
+    c1.pose.position.y = y;
+    c1.pose.position.z = 0.125;
+    c1.pose.orientation.x = 0.0;
+    c1.pose.orientation.y = 0.0;
+    c1.pose.orientation.z = 0.0;
+    c1.pose.orientation.w = 1.0;
+    c1.color.r = 1.0;
+    c1.color.g = 0.0;
+    c1.color.b = 0.0;
+    c1.color.a = 1.0;
+    return c1;
+  }
 
   void reset_callback(const std::shared_ptr<std_srvs::srv::Empty::Request>, std::shared_ptr<std_srvs::srv::Empty::Response>) {
+
     timestep = 0.0;
     gt_pose.pose.position.x = x0;
     gt_pose.pose.position.y = y0;
@@ -93,7 +182,7 @@ private:
     geometry_msgs::msg::TransformStamped t;
     t.header.stamp = this->get_clock()->now();
     t.header.frame_id = "nusim/world";
-    t.child_frame_id = "red/redbase_footprint";
+    t.child_frame_id = "red/base_footprint";
     t.transform.translation.x = gt_pose.pose.position.x;
     t.transform.translation.y = gt_pose.pose.position.y;
     t.transform.translation.z = 0.0;

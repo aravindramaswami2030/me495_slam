@@ -1,0 +1,11 @@
+<launch>
+    <arg name="config_file" default="config/basic_world.yaml" description="Yaml file for nusim node"/>
+    <node pkg="nusim" exec="nusim">
+        <param from="$(find-pkg-share nusim)/$(var config_file)"/>
+    </node>
+    <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml">
+        <arg name="use_rviz" value="False"/>
+        <arg name="color" value="red"/>
+    </include>
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nusim)/config/nusim.rviz"/>
+</launch>
