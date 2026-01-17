@@ -21,7 +21,6 @@ find_package(tf2_geometry_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 
 add_executable(nusim src/nusim.cpp)
-
 target_link_libraries(nusim PUBLIC 
   rclcpp::rclcpp
   tf2::tf2
