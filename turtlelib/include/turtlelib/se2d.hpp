@@ -133,10 +133,20 @@ template<class CharT>
 struct std::formatter<turtlelib::Transform2D, CharT>
 {
     private:
-        std::formatter<double, CharT> double_fmt;
-        bool use_rad = true;
-        bool print_unit = false;
+        std::formatter<double, CharT> double_fmt; // double formatter
+        bool use_rad = true; // are the units in radians or degrees
+        bool print_unit = false; // should the units be specified
     public:
+        /// \brief Parse the format-spec, storing the results in *this so that
+        ///   they can be used for controlling how MyType is formatted
+        /// \param parse_ctx An std::basic_format_parse_Context<CharT>
+        ///   This contains .begin() and .end() iterators for all characters after
+        ///   the : in the format-spec (including the "}").  If the
+        ///   format-spec is empty (e.g., "{}") then .begin() == .end()
+        /// \returns std::basic_format_parse_context<CharT>::iterator
+        /// The iterator points to the character that is past the end of the
+        /// last character parsed by the parse function
+        /// If re-using a parser via inheritance, do not include this function here.
          constexpr auto parse(auto & ctx) { 
             use_rad = true;
             print_unit = false;
@@ -151,7 +161,16 @@ struct std::formatter<turtlelib::Transform2D, CharT>
             // parse rest of the string normally
             return double_fmt.parse(ctx); 
         }
-
+        /// \brief Writes a string representation of t to the fmt_ctx range
+        /// \param tf turtlelib::Transform2d.
+        ///    (Note: this can also be taken by value instead of const &, if desired).
+        /// \param ctx An std::basic_format_context<LegacyOutputIterator, CharT>
+        ///    Contains an iterator to output characters to. There is no guarantee
+        ///    of what type LegacyOutputIterator is, so your code should not
+        ///    depend it being a particular iterator type
+        /// \returns std::basic_format_context<>::iterator. The iterator should
+        ///   point to one past the last output character (e.g., where the next
+        ///   character from whatever else is being added to the string should be inserted)
         auto format(const turtlelib::Transform2D & tf, auto & ctx) const {
             ctx.advance_to(format_to(ctx.out(), "{{"));
             if (print_unit) {
@@ -188,10 +207,20 @@ template<class CharT>
 struct std::formatter<turtlelib::Twist2D, CharT>
 {   
     private:
-        std::formatter<double, CharT> double_fmt;
-        bool use_rad = true;
-        bool print_unit = false;
+        std::formatter<double, CharT> double_fmt; // doouble formatter
+        bool use_rad = true; // are the units in radians or degrees
+        bool print_unit = false; // should the units be printed
     public:
+        /// \brief Parse the format-spec, storing the results in *this so that
+        ///   they can be used for controlling how MyType is formatted
+        /// \param parse_ctx An std::basic_format_parse_Context<CharT>
+        ///   This contains .begin() and .end() iterators for all characters after
+        ///   the : in the format-spec (including the "}").  If the
+        ///   format-spec is empty (e.g., "{}") then .begin() == .end()
+        /// \returns std::basic_format_parse_context<CharT>::iterator
+        /// The iterator points to the character that is past the end of the
+        /// last character parsed by the parse function
+        /// If re-using a parser via inheritance, do not include this function here.
         constexpr auto parse(auto & ctx) { 
             use_rad = true;
             print_unit = false;
@@ -206,7 +235,16 @@ struct std::formatter<turtlelib::Twist2D, CharT>
             // parse rest of the string normally
             return double_fmt.parse(ctx); 
         }
-
+        /// \brief Writes a string representation of t to the fmt_ctx range
+        /// \param tw turtlelib::Twist2D.
+        ///    (Note: this can also be taken by value instead of const &, if desired).
+        /// \param ctx An std::basic_format_context<LegacyOutputIterator, CharT>
+        ///    Contains an iterator to output characters to. There is no guarantee
+        ///    of what type LegacyOutputIterator is, so your code should not
+        ///    depend it being a particular iterator type
+        /// \returns std::basic_format_context<>::iterator. The iterator should
+        ///   point to one past the last output character (e.g., where the next
+        ///   character from whatever else is being added to the string should be inserted)
         auto format(const turtlelib::Twist2D & tw, auto & ctx) const {
             ctx.advance_to(format_to(ctx.out(), "<"));
             if (print_unit) {

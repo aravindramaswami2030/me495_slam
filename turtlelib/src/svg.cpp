@@ -9,6 +9,7 @@
 namespace turtlelib {
     SVG::SVG() {
         svg_string += '\n';
+        finalize_svg = false;
     }
 
     Point2D SVG::fixed_to_view(const Point2D & pt) {
@@ -23,7 +24,7 @@ namespace turtlelib {
     }
 
     void SVG::draw_point(const Point2D & pt, std::string_view stroke, std::string_view fill) {
-        if (!finalize_svg){
+        if (finalize_svg){
             throw std::runtime_error("Cannot add point after calling SVG::finalize()");
         }
         auto pt_vb = fixed_to_view(pt);
@@ -35,7 +36,7 @@ namespace turtlelib {
     }
 
     void SVG::draw_vector(const Point2D & pt1, const Point2D & pt2, std::string_view stroke) {
-        if (!finalize_svg){
+        if (finalize_svg){
             throw std::runtime_error("Cannot add vector after calling SVG::finalize()");
         }
         auto pt1_vb = fixed_to_view(pt1);
@@ -48,7 +49,7 @@ namespace turtlelib {
     }
 
     void SVG::draw_frame(const Transform2D & T, std::string_view text) {
-        if (!finalize_svg){
+        if (finalize_svg){
             throw std::runtime_error("Cannot add frame after calling SVG::finalize()");
         }
         // determine where origin of the new frame is
@@ -81,7 +82,7 @@ namespace turtlelib {
     }
 
     void SVG::finalize() {
-        if (!finalize_svg){
+        if (finalize_svg){
             throw std::runtime_error("Cannot call SVG::finalize() twice on same SVG file. Only call it once");
         }
         svg_string += "</svg>";
@@ -89,6 +90,9 @@ namespace turtlelib {
     }
 
     void SVG::write_to_file(const std::filesystem::path & filename) const {
+         if (!finalize_svg){
+            throw std::runtime_error("Must call SVG::finalize() before writing text to file");
+        }
         auto os = std::ofstream(filename);
         // cannot open file 
         if (!os) {
