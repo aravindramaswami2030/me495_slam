@@ -13,11 +13,11 @@ Provides basic utility functions for working with angles and floating-point comp
 Key Features:
 - `almost_equal`: floating-point comparison using an absolute tolerance.
 - `deg2rad` / `rad2deg`:conversions between degrees and radians.
-- `normalize_angle`: wraps angles into the range (-π, π].
+- `normalize_angle`: wraps angles into the range (-pi, pi]
 
-### `geometry2d.hpp`
+### `geometry2d.hpp` 
 
-Defines basic 2D geometric pterms.
+Defines basic 2D geometric pterms. 
 
 Key features:
 - `Point2D` and `Vector2D` structs to encode basic 2D geometry
