@@ -32,7 +32,7 @@ to print out points and vectors.
 
 ### `se2d.hpp`
 
-Implements 2D rigid body transformations and twists inm SE(2)
+Implements 2D rigid body transformations and twists in SE(2)
 
 Key features:
 - `Twist2D`: represents v_x, v_y, and rotation about z axis.
