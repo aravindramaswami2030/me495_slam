@@ -7,6 +7,51 @@
 #include<string>
 
 namespace turtlelib {
+
+    Vector2D & Vector2D::operator+=(const Vector2D & rhs){
+        x += rhs.x;
+        y += rhs.y;
+        return *this;
+    }
+
+    Vector2D & Vector2D::operator-=(const Vector2D & rhs){
+        x -= rhs.x;
+        y -= rhs.y;
+        return *this;
+    }
+
+    Vector2D & Vector2D::operator*=(const double scalar){
+        x *= scalar;
+        y *= scalar;
+        return *this;
+    }
+
+    double dot(const Vector2D & v1, const Vector2D & v2) {
+        return (v1.x * v2.x + v1.y * v2.y);
+    }
+
+    double magnitude(const Vector2D & v) {
+        return std::sqrt((v.x * v.x) + (v.y * v.y));
+    }
+
+    double angle(const Vector2D & v1, const Vector2D & v2) {
+        auto cos_angle = dot(v1,v2)/(magnitude(v1)*magnitude(v2));
+        auto angle = std::acos(cos_angle);
+        return angle;
+    }
+
+    Vector2D operator+(Vector2D lhs, const Vector2D & rhs) {
+        return lhs += rhs;
+    }
+
+    Vector2D operator-(Vector2D lhs, const Vector2D & rhs) {
+        return lhs -= rhs;
+    }
+
+    Vector2D operator*(Vector2D lhs, const double scalar) {
+        return lhs *= scalar;
+    }
+
     // implementing Trans2D Class
     Transform2D::Transform2D() { 
         v_trans = Vector2D(0,0);
@@ -81,6 +126,21 @@ namespace turtlelib {
         lhs *= rhs;
         return lhs;
     }
+
+    Transform2D integrate_twist(Twist2D tw) {
+        // zero rotation case
+        if (tw.omega == 0) {
+            return Transform2D(Vector2D(tw.x, tw.y));
+        }
+        // non zero rotation
+        else {
+            auto y_s = - tw.x/tw.omega;
+            auto x_s = tw.y/tw.omega;
+            auto T_sb = Transform2D(Vector2D(x_s, y_s));
+            auto T_ssp = Transform2D(Vector2D(tw.omega));
+            return T_sb.inv() * T_ssp * T_sb;
+        }
+     }
 
     // implementing istream functions
     std::istream & operator>>(std::istream & is, Twist2D & tw) {

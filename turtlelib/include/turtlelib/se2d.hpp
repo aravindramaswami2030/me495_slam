@@ -117,6 +117,12 @@ namespace turtlelib
     /// HINT: This function should be implemented in terms of *=
     Transform2D operator*(Transform2D lhs, const Transform2D & rhs);
 
+    /// \brief Integrate a twist for one time second
+    /// \param tw - Twist to integrate
+    /// \return New transform after following tw for one second
+    /// HINT: This function should be implemented in terms of *=
+    Transform2D integrate_twist(Twist2D tw);
+
 }
 
 /// \brief A formatter for Transform2D

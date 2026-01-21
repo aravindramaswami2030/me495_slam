@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <format>
+#include <numbers>
 
 TEST_CASE("add operator", "[add]"){
     // test case 1 for addition
@@ -188,6 +189,107 @@ TEST_CASE("Point2D Formatter" "[Point2D Format]"){
     REQUIRE(c1 == "(4.346, -3.655)");
     REQUIRE(c2 == "(4.3456, -3.6546)");
     
+}
+
+TEST_CASE("Vector addition +=", "[Vector2D +=]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto v2 = turtlelib::Vector2D(-2.0, -5.0);
+    v1 += v2;
+    REQUIRE_THAT(v1.x, Catch::Matchers::WithinRel(2.0, 0.001));
+    REQUIRE_THAT(v1.y, Catch::Matchers::WithinAbs(0.0, 0.001));
+    REQUIRE_THAT(v2.x, Catch::Matchers::WithinRel(-2.0, 0.001));
+    REQUIRE_THAT(v2.y, Catch::Matchers::WithinRel(-5.0, 0.001));
+    v1 += v2;
+    REQUIRE_THAT(v1.x, Catch::Matchers::WithinAbs(0.0, 0.001));
+    REQUIRE_THAT(v1.y, Catch::Matchers::WithinRel(-5.0, 0.001));
+}
+
+TEST_CASE("Vector addition -=", "[Vector2D -=]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto v2 = turtlelib::Vector2D(-2.0, -5.0);
+    v1 -= v2;
+    REQUIRE_THAT(v1.x, Catch::Matchers::WithinRel(6.0, 0.001));
+    REQUIRE_THAT(v1.y, Catch::Matchers::WithinRel(10.0, 0.001));
+    REQUIRE_THAT(v2.x, Catch::Matchers::WithinRel(-2.0, 0.001));
+    REQUIRE_THAT(v2.y, Catch::Matchers::WithinRel(-5.0, 0.001));
+    v1 -= v2;
+    REQUIRE_THAT(v1.x, Catch::Matchers::WithinRel(8.0, 0.001));
+    REQUIRE_THAT(v1.y, Catch::Matchers::WithinRel(15.0, 0.001));
+}
+
+TEST_CASE("Vector addition *=", "[Vector2D *=]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto s = 2.0;
+    v1 *= s;
+    REQUIRE_THAT(v1.x, Catch::Matchers::WithinRel(8.0, 0.001));
+    REQUIRE_THAT(v1.y, Catch::Matchers::WithinRel(10.0, 0.001));
+    auto v2 = turtlelib::Vector2D(4.0, 5.0);
+    auto s2 = -2.0;
+    v2 *= s2;
+    REQUIRE_THAT(v2.x, Catch::Matchers::WithinRel(-8.0, 0.001));
+    REQUIRE_THAT(v2.y, Catch::Matchers::WithinRel(-10.0, 0.001));
+}
+
+TEST_CASE("Vector addition +", "[Vector2D +]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto v2 = turtlelib::Vector2D(-2.0, -5.0);
+    auto v3 = v1 + v2;
+    REQUIRE_THAT(v3.x, Catch::Matchers::WithinRel(2.0, 0.001));
+    REQUIRE_THAT(v3.y, Catch::Matchers::WithinAbs(0.0, 0.001));
+}
+
+TEST_CASE("Vector subtraction -", "[Vector2D -]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto v2 = turtlelib::Vector2D(-2.0, -5.0);
+    auto v3 = v1 - v2;
+    auto v4 = v2 - v1;
+    REQUIRE_THAT(v3.x, Catch::Matchers::WithinRel(6.0, 0.001));
+    REQUIRE_THAT(v3.y, Catch::Matchers::WithinRel(10.0, 0.001));
+    REQUIRE_THAT(v4.x, Catch::Matchers::WithinRel(-6.0, 0.001));
+    REQUIRE_THAT(v4.y, Catch::Matchers::WithinRel(-10.0, 0.001));
+}
+
+TEST_CASE("Vector addition *", "[Vector2D *]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto s = 2.0;
+    auto v2 = v1 * s;
+    REQUIRE_THAT(v2.x, Catch::Matchers::WithinRel(8.0, 0.001));
+    REQUIRE_THAT(v2.y, Catch::Matchers::WithinRel(10.0, 0.001));
+}
+
+TEST_CASE("Vector dot product", "[dot product]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto v2 = turtlelib::Vector2D(-2.0, -5.0);
+    auto d1 = turtlelib::dot(v1, v2);
+    auto d2 = turtlelib::dot(v2, v1);
+    REQUIRE_THAT(d1, Catch::Matchers::WithinRel(-33.0, 0.001));
+    REQUIRE_THAT(d2, Catch::Matchers::WithinRel(-33.0, 0.001));
+}
+
+TEST_CASE("Vector magnitude", "[vector magnitude]"){
+    auto v1 = turtlelib::Vector2D(4.0, 5.0);
+    auto v2 = turtlelib::Vector2D(-4.0, -5.0);
+    auto v3 = turtlelib::Vector2D(1.0, 0.0);
+    auto m1 = turtlelib::magnitude(v1);
+    auto m2 = turtlelib::magnitude(v2);
+    auto m3 = turtlelib::magnitude(v3);
+    REQUIRE_THAT(m1, Catch::Matchers::WithinRel(std::sqrt(41), 0.001));
+    REQUIRE_THAT(m2, Catch::Matchers::WithinRel(std::sqrt(41), 0.001));
+    REQUIRE_THAT(m3, Catch::Matchers::WithinRel(1.0, 0.001));
+}
+
+TEST_CASE("Vector angle", "[vector angle]"){
+    auto v1 = turtlelib::Vector2D(1.0, 0.0);
+    auto v2 = turtlelib::Vector2D(0.0, 1.0);
+    auto v3 = turtlelib::Vector2D(1.0,1.0);
+    auto a1 = turtlelib::angle(v1, v1);
+    auto a2 = turtlelib::angle(v1, v2);
+    auto a22 = turtlelib::angle(v2, v1);
+    auto a3 = turtlelib::angle(v1, v3);
+    REQUIRE_THAT(a1, Catch::Matchers::WithinAbs(0.0, 0.001));
+    REQUIRE_THAT(a2, Catch::Matchers::WithinRel(std::numbers::pi/2, 0.001));
+    REQUIRE_THAT(a22, Catch::Matchers::WithinRel(std::numbers::pi/2, 0.001));
+    REQUIRE_THAT(a3, Catch::Matchers::WithinRel(std::numbers::pi/4, 0.001));
 }
 
 

@@ -56,7 +56,61 @@ namespace turtlelib
 
         /// \brief the y coordinate
         double y = 0.0;
+
+        /// \brief add this vector with another vector and store the result
+        /// in this object
+        /// \param rhs - the vector to add to this vector
+        /// \return a reference to the newly modified vector
+        Vector2D & operator+=(const Vector2D & rhs);
+
+        /// \brief Subtract another vector from this vector and store the result
+        /// in this object
+        /// \param rhs - the vector to subtract from this vector
+        /// \return a reference to the newly modified vector
+        Vector2D & operator-=(const Vector2D & rhs);
+    
+        /// \brief Multiply this vector by a scalar and store
+        /// the result in this object.
+        /// \param scalar - the scalar to multiply this vector
+        /// \return a reference to the newly modified vector
+        Vector2D & operator*=(const double scalar);
     };
+    /// \brief Adding two vectors togethor yields a vector
+    /// \param lhs Vector 
+    /// \param rhs Vector that is added to lhs
+    /// \return a vector which is the sum of the two input vectors
+    Vector2D operator+(Vector2D lhs, const Vector2D & rhs);
+
+    /// \brief Subtracts one vector from another to yield another vector
+    /// \param lhs Vector 
+    /// \param rhs Vector that is added from rhs
+    /// \return Vector that is lhs - rhs
+    Vector2D operator-(Vector2D lhs, const Vector2D & rhs);
+
+    /// \brief Multiplies a scalar by a vector to give another vector
+    /// \param lhs Vector that is going to be scaled
+    /// \param scalar scalar value that is applied to the vector
+    /// \return Vector that is the result of multiplying the vector with the scalar
+    Vector2D operator*(Vector2D lhs, const double scalar);
+
+    /// \brief Computes the dot product between two vectors. Order of the vectors
+    /// does not matter. 
+    /// \param v1 Vector 1
+    /// \param v2 Vector 2
+    /// \return Scalar dot product between v1 and v2
+    double dot(const Vector2D & v1, const Vector2D & v2);
+
+    /// \brief Computes the magnitude of the input Vector
+    /// \param v1 Vector 
+    /// \return Scalar magnitude of the input Vector
+    double magnitude(const Vector2D & v);
+
+    /// \brief Computes the angle between two vectors. Order of the two vectors
+    /// does not matter. This returns the smallest angle between the two vectors. 
+    /// \param v1 Vector 1
+    /// \param v2 Vector 2
+    /// \return Scalar angle between the two vectors
+    double angle(const Vector2D & v1, const Vector2D & v2);
 
     /// \brief Subtracting one point from another yields a vector
     /// \param head point corresponding to the head of the vector
