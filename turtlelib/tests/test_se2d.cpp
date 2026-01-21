@@ -543,5 +543,37 @@ TEST_CASE ("Test Getter for Rotation", "[Rotation Getter]"){ // Anunth, Ramaswam
  REQUIRE_THAT(t_3.rotation(),Catch::Matchers::WithinRel(0.5, 0.000001));
 }
 
+TEST_CASE("Test integrate twist function", "[integrate twist]") {
+    // pure trans
+    auto twist_trans = turtlelib::Twist2D(0,1,2);
+    auto new_frame_t = turtlelib::integrate_twist(twist_trans);
+    // pure rotation
+    auto twist_rot = turtlelib::Twist2D(1,0,0);
+    auto new_frame_r = turtlelib::integrate_twist(twist_rot);
+    // combined
+    auto twist_comb = turtlelib::Twist2D(1,1,1);
+    auto new_frame_c = turtlelib::integrate_twist(twist_comb);
+
+    auto twist_comb1 = turtlelib::Twist2D(1,3,2);
+    auto new_frame_c1 = turtlelib::integrate_twist(twist_comb1);
+
+    REQUIRE_THAT(new_frame_t.translation().x, Catch::Matchers::WithinRel(1.0, 0.000001));
+    REQUIRE_THAT(new_frame_t.translation().y, Catch::Matchers::WithinRel(2.0, 0.000001));
+    REQUIRE_THAT(new_frame_t.rotation(), Catch::Matchers::WithinAbs(0.0, 0.000001));
+
+    REQUIRE_THAT(new_frame_r.translation().x, Catch::Matchers::WithinAbs(0.0, 0.000001));
+    REQUIRE_THAT(new_frame_r.translation().y, Catch::Matchers::WithinAbs(0.0, 0.000001));
+    REQUIRE_THAT(new_frame_r.rotation(), Catch::Matchers::WithinRel(1.0, 0.000001));
+
+    REQUIRE_THAT(new_frame_c.translation().x, Catch::Matchers::WithinRel(0.38177, 0.1));
+    REQUIRE_THAT(new_frame_c.translation().y, Catch::Matchers::WithinRel(1.30117, 0.1));
+    REQUIRE_THAT(new_frame_c.rotation(), Catch::Matchers::WithinAbs(1.0, 0.000001));
+
+    REQUIRE_THAT(new_frame_c1.translation().x, Catch::Matchers::WithinRel(1.65017566, 0.1));
+    REQUIRE_THAT(new_frame_c1.translation().y, Catch::Matchers::WithinRel(3.06203502, 0.1));
+    REQUIRE_THAT(new_frame_c1.rotation(), Catch::Matchers::WithinAbs(1.0, 0.000001));
+
+}
+
 
 

@@ -137,7 +137,7 @@ namespace turtlelib {
             auto y_s = - tw.x/tw.omega;
             auto x_s = tw.y/tw.omega;
             auto T_sb = Transform2D(Vector2D(x_s, y_s));
-            auto T_ssp = Transform2D(Vector2D(tw.omega));
+            auto T_ssp = Transform2D(tw.omega);
             return T_sb.inv() * T_ssp * T_sb;
         }
      }
