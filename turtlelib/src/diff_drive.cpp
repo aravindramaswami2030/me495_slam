@@ -5,6 +5,17 @@
 #include<stdexcept>
 
 namespace turtlelib {
+    DiffDrive::DiffDrive(double wheel_track_l, double radius_l) {
+        wheel_track = wheel_track_l;
+        radius = radius_l;
+    }
+    DiffDrive::DiffDrive(double wheel_track_l, double radius_l, WheelPosition wheel_pos_l, RobotConfiguration robot_config_l) {
+        wheel_track = wheel_track_l;
+        radius = radius_l;
+        wheel_pos = wheel_pos_l;
+        robot_config = robot_config_l;
+    }
+    
     void DiffDrive::forward_kinematics(const WheelPosition & new_pos) {
         // compute twist needed to move to new position
         auto n_omega = (radius/2) * (-1/(wheel_track/2) * (new_pos.phi_l - wheel_pos.phi_l) + 1/(wheel_track/2) * (new_pos.phi_r - wheel_pos.phi_r));

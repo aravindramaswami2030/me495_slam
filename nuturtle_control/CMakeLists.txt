@@ -13,23 +13,49 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nuturtlebot_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(turtlelib REQUIRED)
 
-add_executable(nuturtle_control src/turtle_control.cpp)
-target_link_libraries(nuturtle_control PUBLIC
+add_executable(turtle_control_node src/turtle_control.cpp)
+target_link_libraries(turtle_control_node PUBLIC
   rclcpp::rclcpp
+  turtlelib::turtlelib
+  ${geometry_msgs_TARGETS}
+  ${nuturtlebot_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
 )
 
+add_executable(circle_node src/circle.cpp)
+target_link_libraries(circle_node PUBLIC
+  rclcpp::rclcpp
+  turtlelib::turtlelib
+  ${geometry_msgs_TARGETS}
+  ${nuturtlebot_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+)
+
+add_executable(odometry_node src/odometry.cpp)
+target_link_libraries(odometry_node PUBLIC
+  rclcpp::rclcpp
+  turtlelib::turtlelib
+  ${geometry_msgs_TARGETS}
+  ${nuturtlebot_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+)
 
 # Install folders.
 install(DIRECTORY
   launch
   config
-  images
   DESTINATION share/${PROJECT_NAME}/
 )
 
 install(TARGETS
-  nusim
+  turtle_control_node
+  circle_node
+  odometry_node
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
