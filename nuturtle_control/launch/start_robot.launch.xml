@@ -1,0 +1,6 @@
+<launch>
+    <arg name="config_file" default="config/diff_params.yaml" description="Yaml params for the robot"/>
+    <node pkg="nuturtle_control" exec="turtle_control">
+        <param from="$(find-pkg-share nuturtle_description)/$(var config_file)"/>
+    </node>
+</launch>

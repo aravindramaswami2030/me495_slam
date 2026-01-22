@@ -18,8 +18,8 @@ find_package(nuturtlebot_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(turtlelib REQUIRED)
 
-add_executable(turtle_control_node src/turtle_control.cpp)
-target_link_libraries(turtle_control_node PUBLIC
+add_executable(turtle_control src/turtle_control.cpp)
+target_link_libraries(turtle_control PUBLIC
   rclcpp::rclcpp
   turtlelib::turtlelib
   ${geometry_msgs_TARGETS}
@@ -27,8 +27,8 @@ target_link_libraries(turtle_control_node PUBLIC
   ${sensor_msgs_TARGETS}
 )
 
-add_executable(circle_node src/circle.cpp)
-target_link_libraries(circle_node PUBLIC
+add_executable(circle src/circle.cpp)
+target_link_libraries(circle PUBLIC
   rclcpp::rclcpp
   turtlelib::turtlelib
   ${geometry_msgs_TARGETS}
@@ -36,8 +36,8 @@ target_link_libraries(circle_node PUBLIC
   ${sensor_msgs_TARGETS}
 )
 
-add_executable(odometry_node src/odometry.cpp)
-target_link_libraries(odometry_node PUBLIC
+add_executable(odometry src/odometry.cpp)
+target_link_libraries(odometry PUBLIC
   rclcpp::rclcpp
   turtlelib::turtlelib
   ${geometry_msgs_TARGETS}
@@ -53,9 +53,9 @@ install(DIRECTORY
 )
 
 install(TARGETS
-  turtle_control_node
-  circle_node
-  odometry_node
+  turtle_control
+  circle
+  odometry
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
