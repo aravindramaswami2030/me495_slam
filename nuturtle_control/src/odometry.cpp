@@ -122,7 +122,7 @@ private:
 
   void initial_pose_callback(const std::shared_ptr<nuturtle_control::srv::InitialPose::Request> request, std::shared_ptr<nuturtle_control::srv::InitialPose::Response> response)
   {
-    // reset odometry
+    // reset odometry location
     odom_data.pose.pose.position.x = request -> x;
     odom_data.pose.pose.position.y = request -> y;
     tf2::Quaternion q;

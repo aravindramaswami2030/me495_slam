@@ -26,8 +26,8 @@ find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/InitialPose.srv"
-) # here
-ament_export_dependencies(rosidl_default_runtime) # here
+) 
+ament_export_dependencies(rosidl_default_runtime) 
 
 add_executable(turtle_control src/turtle_control.cpp)
 target_link_libraries(turtle_control PUBLIC
@@ -41,7 +41,7 @@ target_link_libraries(turtle_control PUBLIC
 
 add_executable(odometry src/odometry.cpp)
 rosidl_get_typesupport_target(cpp_typesupport_target
-  ${PROJECT_NAME} rosidl_typesupport_cpp) #here
+  ${PROJECT_NAME} rosidl_typesupport_cpp) 
 target_link_libraries(odometry PUBLIC
   rclcpp::rclcpp
   turtlelib::turtlelib
@@ -51,10 +51,8 @@ target_link_libraries(odometry PUBLIC
   ${geometry_msgs_TARGETS}
   ${sensor_msgs_TARGETS}
   ${nav_msgs_TARGETS}
-  "${cpp_typesupport_target}" #here
+  ${cpp_typesupport_target}
 )
-
-
 
 add_executable(circle src/circle.cpp)
 target_link_libraries(circle PUBLIC
