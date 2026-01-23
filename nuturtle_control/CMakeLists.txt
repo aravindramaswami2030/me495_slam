@@ -23,11 +23,16 @@ find_package(tf2_geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
+find_package(std_srvs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/InitialPose.srv"
+  "srv/Control.srv"
 ) 
 ament_export_dependencies(rosidl_default_runtime) 
+
+rosidl_get_typesupport_target(cpp_typesupport_target
+  ${PROJECT_NAME} rosidl_typesupport_cpp) 
 
 add_executable(turtle_control src/turtle_control.cpp)
 target_link_libraries(turtle_control PUBLIC
@@ -40,8 +45,6 @@ target_link_libraries(turtle_control PUBLIC
 )
 
 add_executable(odometry src/odometry.cpp)
-rosidl_get_typesupport_target(cpp_typesupport_target
-  ${PROJECT_NAME} rosidl_typesupport_cpp) 
 target_link_libraries(odometry PUBLIC
   rclcpp::rclcpp
   turtlelib::turtlelib
@@ -57,10 +60,9 @@ target_link_libraries(odometry PUBLIC
 add_executable(circle src/circle.cpp)
 target_link_libraries(circle PUBLIC
   rclcpp::rclcpp
-  turtlelib::turtlelib
   ${geometry_msgs_TARGETS}
-  ${nuturtlebot_msgs_TARGETS}
-  ${sensor_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+  ${cpp_typesupport_target}
 )
 
 # Install folders.

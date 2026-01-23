@@ -71,7 +71,6 @@ public:
     odom_data.header.frame_id = odom_id;
     odom_data.child_frame_id = body_id;
     // setup services
-    // setup service
     init_pose_srv_ = create_service<nuturtle_control::srv::InitialPose>("initial_pose",
       std::bind(&Odometry::initial_pose_callback,this,std::placeholders::_1,std::placeholders::_2));
   }
@@ -88,7 +87,7 @@ private:
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
   nav_msgs::msg::Odometry odom_data;
   turtlelib::DiffDrive dd_robot;
-    rclcpp::Service<nuturtle_control::srv::InitialPose>::SharedPtr init_pose_srv_;
+  rclcpp::Service<nuturtle_control::srv::InitialPose>::SharedPtr init_pose_srv_;
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
@@ -120,7 +119,7 @@ private:
     tf_broadcaster_->sendTransform(t);
   }
 
-  void initial_pose_callback(const std::shared_ptr<nuturtle_control::srv::InitialPose::Request> request, std::shared_ptr<nuturtle_control::srv::InitialPose::Response> response)
+  void initial_pose_callback(const std::shared_ptr<nuturtle_control::srv::InitialPose::Request> request, std::shared_ptr<nuturtle_control::srv::InitialPose::Response>)
   {
     // reset odometry location
     odom_data.pose.pose.position.x = request -> x;
@@ -130,7 +129,6 @@ private:
     odom_data.pose.pose.orientation = tf2::toMsg(q);
     // reset robot config, also tracking the state
     dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(request -> x, request -> y, request -> theta));
-    response->success = true;
   }
 
 };

@@ -29,11 +29,8 @@
 #include <stdexcept>
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
-#include "nuturtlebot_msgs/msg/wheel_commands.hpp"
-#include "sensor_msgs/msg/joint_state.hpp"
-#include "nuturtlebot_msgs/msg/sensor_data.hpp"
-#include "turtlelib/diff_drive.hpp"
-#include "turtlelib/se2d.hpp"
+#include "nuturtle_control/srv/control.hpp"
+#include "std_srvs/srv/empty.hpp"
 
 using namespace std::chrono_literals;
 
@@ -46,62 +43,63 @@ public:
   /// Publishes the arena walls and obstacles upon startup.
   /// Sets the initial pose of the robot.
   Circle()
-  : Node("circle"), dd_robot(0.0, 0.0)
+  : Node("circle")
   {
-    // get all ros parameters
-    try{
-      radius = declare_parameter<double>("wheel_radius");
-      track_width = declare_parameter<double>("track_width");
-      encoder_tick_conv = declare_parameter<double>("encoder_ticks_per_rad");
-    }
-    catch (const rclcpp::ParameterTypeException & e) {
-      RCLCPP_FATAL(get_logger(), "Parameter is not supplied correctly: %s", e.what());
-      rclcpp::shutdown();
-    }
-    dd_robot = turtlelib::DiffDrive(track_width, radius);
+    // ros parameters
+    frequency = declare_parameter("frequency", 100.0);
+    // setup timers
+    timer_ = create_timer(1.0ms / frequency, std::bind(&Circle::timer_callback, this));
     // setup publishers
-    wheel_cmd_publisher_ = create_publisher<nuturtlebot_msgs::msg::WheelCommands>("wheel_cmd", 10);
-    joint_states_publisher_ = create_publisher<sensor_msgs::msg::JointState>("joint_states",10);
-    vel_subscription_ = create_subscription<geometry_msgs::msg::Twist>("cmd_vel", 10,std::bind(&Circle::vel_callback, this, std::placeholders::_1));
-    sens_data_subscription_ = create_subscription<nuturtlebot_msgs::msg::SensorData>("sensor_data", 10,std::bind(&Circle::sens_data_callback, this, std::placeholders::_1));
-
+    vel_publisher_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 10);
+    // setup services
+    control_srv_ = create_service<nuturtle_control::srv::Control>("control",
+      std::bind(&Circle::control_callback,this,std::placeholders::_1,std::placeholders::_2));
+    reverse_srv_ = create_service<std_srvs::srv::Empty>("reverse",
+        std::bind(&Circle::reverse_callback, this, std::placeholders::_1,
+      std::placeholders::_2));
+    stop_srv_ = create_service<std_srvs::srv::Empty>("stop",
+        std::bind(&Circle::stop_callback, this, std::placeholders::_1,
+      std::placeholders::_2));
   }
 
 private:
-  double radius;
-  double track_width;
-  double encoder_tick_conv;
-  rclcpp::Publisher<nuturtlebot_msgs::msg::WheelCommands>::SharedPtr wheel_cmd_publisher_;
-  rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr joint_states_publisher_;
-  rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr vel_subscription_;
-  rclcpp::Subscription<nuturtlebot_msgs::msg::SensorData>::SharedPtr sens_data_subscription_;
-  turtlelib::DiffDrive dd_robot;
-  turtlelib::WheelVelocity wheel_speeds = turtlelib::WheelVelocity();
+  double frequency;
+  rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr vel_publisher_;
+  rclcpp::Service<nuturtle_control::srv::Control>::SharedPtr control_srv_;
+  rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reverse_srv_;
+  rclcpp::Service<std_srvs::srv::Empty>::SharedPtr stop_srv_;
+  geometry_msgs::msg::Twist robot_twist;
 
-  void vel_callback(const geometry_msgs::msg::Twist::SharedPtr msg)
+  void control_callback(
+    const std::shared_ptr<nuturtle_control::srv::Control::Request> request, 
+    std::shared_ptr<nuturtle_control::srv::Control::Response>)
   {
-    try{
-        auto twist = turtlelib::Twist2D(msg -> angular.z, msg -> linear.x, msg -> linear.y);
-        wheel_speeds = dd_robot.inverse_kinematics(twist);
-        auto wheel_cmd = nuturtlebot_msgs::msg::WheelCommands();
-        wheel_cmd.left_velocity = wheel_speeds.phi_l_dot;
-        wheel_cmd.right_velocity = wheel_speeds.phi_r_dot;
-        wheel_cmd_publisher_ -> publish(wheel_cmd);
-    }
-    catch (const std::exception & e) {
-        RCLCPP_INFO_STREAM(get_logger(), std::format("{}", e.what()));
-    }
+    robot_twist.linear.x = ((request -> velocity) * (request -> radius));
+    robot_twist.angular.z = request -> velocity;
   }
 
-  void sens_data_callback(const nuturtlebot_msgs::msg::SensorData::SharedPtr msg)
+  void reverse_callback(
+    const std::shared_ptr<std_srvs::srv::Empty::Request>,
+    std::shared_ptr<std_srvs::srv::Empty::Response>) 
   {
-    auto js = sensor_msgs::msg::JointState();
-    js.header.stamp = get_clock()->now();
-    js.name = std::vector<std::string>{"wheel_left_joint","wheel_right_joint"};
-    js.position = std::vector<double>{msg -> left_encoder/encoder_tick_conv, msg -> right_encoder/encoder_tick_conv};
-    js.velocity = std::vector<double>{wheel_speeds.phi_l_dot, wheel_speeds.phi_r_dot};
-    joint_states_publisher_ -> publish(js);
+    robot_twist.linear.x *= -1;
+    robot_twist.angular.z *= -1;
   }
+
+  void stop_callback(
+    const std::shared_ptr<std_srvs::srv::Empty::Request>,
+    std::shared_ptr<std_srvs::srv::Empty::Response>) 
+  {
+    robot_twist.linear.x = 0.0;
+    robot_twist.angular.z = 0.0;
+  }
+
+  void timer_callback()
+  {
+    vel_publisher_ -> publish(robot_twist);
+  }
+
 
 };
 /// \brief Entry point for the NuSimulator ROS2 node

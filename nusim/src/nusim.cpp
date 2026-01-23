@@ -75,7 +75,7 @@ public:
     // timer publisher, reset service
     publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
     timer_ = create_timer(1.0ms / rate, std::bind(&NuSimulator::timer_callback, this));
-    reset_service_ = this->create_service<std_srvs::srv::Empty>("~/reset",
+    reset_service_ = create_service<std_srvs::srv::Empty>("~/reset",
         std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,
       std::placeholders::_2));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
