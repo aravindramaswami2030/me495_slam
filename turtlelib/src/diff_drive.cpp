@@ -15,8 +15,12 @@ namespace turtlelib {
         wheel_pos = wheel_pos_l;
         robot_config = robot_config_l;
     }
+
+    void DiffDrive::reset_robot_configuration(const RobotConfiguration & reset_pos) {
+        robot_config = reset_pos;
+    }
     
-    void DiffDrive::forward_kinematics(const WheelPosition & new_pos) {
+    Twist2D DiffDrive::forward_kinematics(const WheelPosition & new_pos) {
         // compute twist needed to move to new position
         auto n_omega = (radius/2) * (-1/(wheel_track/2) * (new_pos.phi_l - wheel_pos.phi_l) + 1/(wheel_track/2) * (new_pos.phi_r - wheel_pos.phi_r));
         auto nv_x = (radius/2) * ((new_pos.phi_l - wheel_pos.phi_l) + (new_pos.phi_r - wheel_pos.phi_r));
@@ -28,6 +32,8 @@ namespace turtlelib {
         robot_config.x = world_pos.translation().x;
         robot_config.y = world_pos.translation().y;
         robot_config.theta = world_pos.rotation();
+
+        return Twist2D(n_omega, nv_x, 0);
     }
 
     WheelVelocity DiffDrive::inverse_kinematics(const Twist2D & tw) {

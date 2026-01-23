@@ -52,7 +52,8 @@ namespace turtlelib {
             /// \brief compute forward kinematics of the robot; given new wheel positions, updates
             /// the robot configuration to match the robot moving to the given wheel position
             /// \param new_pos new robot wheel position
-            void forward_kinematics(const WheelPosition & new_pos);
+            /// \return computed twist that takes to you new wheel position
+            Twist2D forward_kinematics(const WheelPosition & new_pos);
 
             /// \brief computes inverse kinematics; given twist, compute wheel velocity 
             /// needed to achieve the twist
@@ -66,6 +67,10 @@ namespace turtlelib {
 
             /// \brief return the current robot configuration
             RobotConfiguration robot_configuration() const;
+
+            /// \brief reset the robot configuration to a new state
+            /// \param reset_pos new robot configuration 
+            void reset_robot_configuration(const RobotConfiguration & set_config);
 
     };
 }
