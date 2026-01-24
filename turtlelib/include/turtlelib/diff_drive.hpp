@@ -7,9 +7,9 @@ namespace turtlelib {
     /// \brief represent robot wheel position (angle of wheel relative to 0)
     struct WheelPosition {
         /// \brief left wheel angular position 
-        double phi_r = 0.0;
-        /// \brief right wheel angular position 
         double phi_l = 0.0;
+        /// \brief right wheel angular position 
+        double phi_r = 0.0;
     };
     /// \brief represent robot configuration q = [theta, x, y]
     struct RobotConfiguration {

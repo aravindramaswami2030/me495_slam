@@ -52,13 +52,13 @@ public:
   : Node("odometry"), dd_robot(0.0,0.0)
   {
     // get all ros parameters
-    body_id = declare_parameter<std::string>("body_id", "-1");
+    body_id = declare_parameter<std::string>("body_id", "base_footprint");
     odom_id = declare_parameter("odom_id", "odom");
     wheel_left = declare_parameter<std::string>("wheel_left", "-1");
     wheel_right = declare_parameter<std::string>("wheel_right", "-1");
-    radius = declare_parameter<double>("wheel_radius", 0.033);
-    track_width = declare_parameter<double>("track_width", 0.16);
-    if ((radius == -11.0) || (track_width == -11.0) || (body_id == "-1") || (wheel_left == "-1") || (wheel_right == "-1")){
+    radius = declare_parameter<double>("wheel_radius", -11.0);
+    track_width = declare_parameter<double>("track_width", -11.0);
+    if ((radius == -11.0) || (track_width == -11.0) || (wheel_left == "-1") || (wheel_right == "-1")){
       RCLCPP_ERROR_STREAM(get_logger(), "Parameter is not supplied correctly:");
       rclcpp::shutdown();
     }

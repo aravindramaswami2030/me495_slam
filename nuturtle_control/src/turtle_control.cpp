@@ -51,12 +51,12 @@ public:
   : Node("turtle_control"), dd_robot(0.0,0.0)
   {
     // get all ros parameters
-    radius = declare_parameter<double>("wheel_radius", 0.033);
-    track_width = declare_parameter<double>("track_width", 0.16);
-    encoder_tick_conv = declare_parameter<double>("encoder_ticks_per_rad", 651.898646904);
-    motor_tick_conv = declare_parameter<double>("motor_cmd_per_rad_sec", 0.024);
-    motor_cmd_max = declare_parameter<double>("motor_cmd_max", 265);
-    if ((radius == -11.0) || (track_width == -11.0) || (encoder_tick_conv == -11.0) || (motor_tick_conv == - 11.0) || (motor_cmd_max == -11.0)){
+    radius = declare_parameter<double>("wheel_radius", -11.0);
+    track_width = declare_parameter<double>("track_width", -11.0);
+    encoder_tick_conv = declare_parameter<double>("encoder_ticks_per_rad", -11.0);
+    motor_tick_conv = declare_parameter<double>("motor_cmd_per_rad_sec", -11.0);
+    motor_cmd_max = declare_parameter("motor_cmd_max", -11);
+    if ((radius == -11.0) || (track_width == -11.0) || (encoder_tick_conv == -11.0) || (motor_tick_conv == - 11.0) || (motor_cmd_max == -11)){
       RCLCPP_ERROR_STREAM(get_logger(), "Parameter is not supplied correctly:");
       rclcpp::shutdown();
     }

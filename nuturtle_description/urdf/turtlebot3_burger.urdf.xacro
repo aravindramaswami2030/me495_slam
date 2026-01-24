@@ -11,9 +11,9 @@ base_link color is set by a argument called color with red, green, blue, purple 
   xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:arg name="color" default="purple"/>
   <xacro:property name="robot_params" value="${xacro.load_yaml('$(find nuturtle_description)/config/diff_params.yaml')}"/>
-  <xacro:property name="wheel_radius" value="${robot_params['wheel_radius']}"/>
-  <xacro:property name="track_width" value="${robot_params['track_width']}"/>
-  <xacro:property name="collision_radius" value="${robot_params['collision_radius']}"/>
+  <xacro:property name="wheel_radius" value="${robot_params['/**']['ros__parameters']['wheel_radius']}"/>
+  <xacro:property name="track_width" value="${robot_params['/**']['ros__parameters']['track_width']}"/>
+  <xacro:property name="collision_radius" value="${robot_params['/**']['ros__parameters']['collision_radius']}"/>
   <xacro:property name="color" value ="$(arg color)"/>
 
   <!-- Init colour -->

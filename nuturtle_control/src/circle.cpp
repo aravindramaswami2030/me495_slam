@@ -48,7 +48,7 @@ public:
     // ros parameters
     frequency = declare_parameter("frequency", 100.0);
     // setup timers
-    timer_ = create_timer(1.0ms / frequency, std::bind(&Circle::timer_callback, this));
+    timer_ = create_timer(1.0s / frequency, std::bind(&Circle::timer_callback, this));
     // setup publishers
     vel_publisher_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 10);
     // setup services

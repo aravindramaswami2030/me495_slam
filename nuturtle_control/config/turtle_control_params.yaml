@@ -1,0 +1,10 @@
+/odometry:
+  ros__parameters:
+    body_id: "blue/base_footprint"
+    odom_id: "odom"
+    wheel_left: "blue/wheel_left_joint"
+    wheel_right: "blue/wheel_right_joint"
+
+/circle:
+  ros__parameters:
+    frequency: 100.0
