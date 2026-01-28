@@ -1,14 +1,18 @@
 <launch>
-    <arg name="cmd_src" default="None" description="what node to start (circle, teleop, none)"/>
+    <arg name="cmd_src" default="none" description="what node to start (circle, teleop, none)"/>
     <arg name="robot" default="nusim" description="what to start"/>
     <arg name="use_rviz" default="true" description="if true, launches rviz with a configuration that enables seeing the robot model, tf frames, and the odometry."/>
     <arg name="config_file_1" default="config/diff_params.yaml" description="Yaml params for the robot"/>
     <arg name="config_file_2" default="config/turtle_control_params.yaml" description="params for circle and odometry nodes"/>
+    <arg name="rviz_config_file" default="config/nusim_blue_red.rviz"/>
+
+    <let name="rviz_config_file" value="config/nusim_red.rviz" unless="$(eval '\'$(var robot)\'==\'nusim\'')"/>
 
     <node pkg="nuturtle_control" exec="circle" if="$(eval '\'$(var cmd_src)\'==\'circle\'')">
         <param from="$(find-pkg-share nuturtle_control)/$(var config_file_2)"/>
     </node>
-    <node pkg="teleop_twist_keyboard" exec="teleop_twist_keyboard" output="screen" if="$(eval '\'$(var cmd_src)\'==\'teleop\'')"/>
+
+    <node pkg="teleop_twist_keyboard" exec="teleop_twist_keyboard" output="screen" launch-prefix="xterm -e" if="$(eval '\'$(var cmd_src)\'==\'teleop\'')"/>
 
     <node pkg="nusim" exec="nusim" if="$(eval '\'$(var robot)\'==\'nusim\'')">
         <param from="$(find-pkg-share nuturtle_description)/$(var config_file_1)"/>
@@ -32,10 +36,10 @@
     </include>
 
     <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
-        <arg name="use_rviz" value="False"/>
+        <arg name="rviz" value="False"/>
         <arg name="color" value="red"/>
     </include>
 
-    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuturtle_control)/config/nusim_blue_red.rviz"/>
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuturtle_control)/$(var rviz_config_file)"/>
 
 </launch>
