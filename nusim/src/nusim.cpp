@@ -86,9 +86,11 @@ public:
         std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,
       std::placeholders::_2));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
-    wheel_subscription_ = create_subscription<nuturtlebot_msgs::msg::WheelCommands>("red/wheel_cmd", 10, std::bind(&NuSimulator::wheel_callback, this, std::placeholders::_1));
+    wheel_subscription_ = create_subscription<nuturtlebot_msgs::msg::WheelCommands>("red/wheel_cmd",
+      10, std::bind(&NuSimulator::wheel_callback, this, std::placeholders::_1));
     sensor_publisher_ = create_publisher<nuturtlebot_msgs::msg::SensorData>("red/sensor_data", 10);
-    dd_robot = turtlelib::DiffDrive(track_width, wheel_radius, turtlelib::WheelPosition(), turtlelib::RobotConfiguration(0.0, 0.0, 0.0));
+    dd_robot = turtlelib::DiffDrive(track_width, wheel_radius, turtlelib::WheelPosition(),
+      turtlelib::RobotConfiguration(0.0, 0.0, 0.0));
     // set QoS profile to transient local
     rclcpp::QoS qos(rclcpp::KeepLast(1));
     qos.transient_local();
@@ -136,7 +138,7 @@ private:
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr wall_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr obstacle_publisher_;
   nuturtlebot_msgs::msg::WheelCommands current_wheel_cmd;
-  
+
 
   /// \brief Publishes visualization markers for all obstacles in the arena
   ///
@@ -253,8 +255,8 @@ private:
 
   void wheel_callback(const nuturtlebot_msgs::msg::WheelCommands::SharedPtr msg)
   {
-    left_wheel_speed = (msg -> left_velocity)/motor_conv;
-    right_wheel_speed = (msg -> right_velocity)/motor_conv;
+    left_wheel_speed = (msg->left_velocity) / motor_conv;
+    right_wheel_speed = (msg->right_velocity) / motor_conv;
   }
 
   /// \brief Advances the simulation and publishes state and time information
@@ -274,12 +276,12 @@ private:
     tf2::Quaternion q;
     q.setRPY(0, 0, dd_robot.robot_configuration().theta);
     gt_pose.pose.orientation = tf2::toMsg(q);
-    gt_pose.header.stamp = get_clock() -> now();
+    gt_pose.header.stamp = get_clock()->now();
     auto sens_msg = nuturtlebot_msgs::msg::SensorData();
     sens_msg.stamp = gt_pose.header.stamp;
     sens_msg.left_encoder = dd_robot.wheel_position().phi_l * encoder_conv;
     sens_msg.right_encoder = dd_robot.wheel_position().phi_r * encoder_conv;
-    sensor_publisher_ -> publish(sens_msg);
+    sensor_publisher_->publish(sens_msg);
     // publish true robot position
     geometry_msgs::msg::TransformStamped t;
     t.header.stamp = gt_pose.header.stamp;

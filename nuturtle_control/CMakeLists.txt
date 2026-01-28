@@ -28,11 +28,11 @@ find_package(std_srvs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/InitialPose.srv"
   "srv/Control.srv"
-) 
-ament_export_dependencies(rosidl_default_runtime) 
+)
+ament_export_dependencies(rosidl_default_runtime)
 
 rosidl_get_typesupport_target(cpp_typesupport_target
-  ${PROJECT_NAME} rosidl_typesupport_cpp) 
+  ${PROJECT_NAME} rosidl_typesupport_cpp)
 
 add_executable(turtle_control src/turtle_control.cpp)
 target_link_libraries(turtle_control PUBLIC

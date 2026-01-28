@@ -53,7 +53,7 @@ public:
     vel_publisher_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 10);
     // setup services
     control_srv_ = create_service<nuturtle_control::srv::Control>("control",
-      std::bind(&Circle::control_callback,this,std::placeholders::_1,std::placeholders::_2));
+      std::bind(&Circle::control_callback, this, std::placeholders::_1, std::placeholders::_2));
     reverse_srv_ = create_service<std_srvs::srv::Empty>("reverse",
         std::bind(&Circle::reverse_callback, this, std::placeholders::_1,
       std::placeholders::_2));
@@ -72,16 +72,16 @@ private:
   geometry_msgs::msg::Twist robot_twist;
 
   void control_callback(
-    const std::shared_ptr<nuturtle_control::srv::Control::Request> request, 
+    const std::shared_ptr<nuturtle_control::srv::Control::Request> request,
     std::shared_ptr<nuturtle_control::srv::Control::Response>)
   {
-    robot_twist.linear.x = ((request -> velocity) * (request -> radius));
-    robot_twist.angular.z = request -> velocity;
+    robot_twist.linear.x = ((request->velocity) * (request->radius));
+    robot_twist.angular.z = request->velocity;
   }
 
   void reverse_callback(
     const std::shared_ptr<std_srvs::srv::Empty::Request>,
-    std::shared_ptr<std_srvs::srv::Empty::Response>) 
+    std::shared_ptr<std_srvs::srv::Empty::Response>)
   {
     robot_twist.linear.x *= -1;
     robot_twist.angular.z *= -1;
@@ -89,7 +89,7 @@ private:
 
   void stop_callback(
     const std::shared_ptr<std_srvs::srv::Empty::Request>,
-    std::shared_ptr<std_srvs::srv::Empty::Response>) 
+    std::shared_ptr<std_srvs::srv::Empty::Response>)
   {
     robot_twist.linear.x = 0.0;
     robot_twist.angular.z = 0.0;
@@ -97,7 +97,7 @@ private:
 
   void timer_callback()
   {
-    vel_publisher_ -> publish(robot_twist);
+    vel_publisher_->publish(robot_twist);
   }
 
 
