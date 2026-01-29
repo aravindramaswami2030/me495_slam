@@ -1,0 +1,32 @@
+
+<launch>
+    <!--
+    catch2_launch_file
+    A required tag which will add a "result_file" argument for the launch file.
+    This file will hold the results of the test.
+    Description attribute of this tag is optional for XML launch files.
+    -->
+    <catch2_launch_file description='testing turtle_control node'/>
+
+    <!-- Auxiliary nodes can be run like normal to test integration between nodes -->
+    <node pkg='nuturtle_control' exec='odometry'>
+        <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+        <param from="$(find-pkg-share nuturtle_control)/config/turtle_control_params.yaml"/>
+    </node>
+
+    <node pkg="joint_state_publisher" exec="joint_state_publisher"/>
+
+    <!--
+    catch2_integration_test_node
+    a wrapper around node which passes the "result_file" argument to Catch2.
+    There should only be one integration test node. This node will shutdown
+    the entire launch file when it exits.
+    Specific parameters and other arguments can also be passed, like the
+    "test_duration" example below.
+    -->
+    <catch2_integration_test_node
+        pkg='nuturtle_control'
+        exec='turtle_odom_test'
+    >
+    </catch2_integration_test_node>
+</launch>
