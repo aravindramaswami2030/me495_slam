@@ -6,7 +6,7 @@
     This file will hold the results of the test.
     Description attribute of this tag is optional for XML launch files.
     -->
-    <catch2_launch_file description='testing turtle_control node'/>
+    <catch2_launch_file description='testing odometry node'/>
 
     <!-- Auxiliary nodes can be run like normal to test integration between nodes -->
     <node pkg='nuturtle_control' exec='odometry'>

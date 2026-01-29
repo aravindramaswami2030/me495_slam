@@ -82,6 +82,7 @@ install(TARGETS
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   find_package(catch_ros2 REQUIRED)
+  include(CTest)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
@@ -91,10 +92,48 @@ if(BUILD_TESTING)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 
-  target_link_libraries(integration_test_node
-  catch_ros2::catch_ros2_with_node_main
+  # catch_ros2 integration test code
+
+  add_executable(turtle_control_test
+    tests/turtle_control_test.cpp
+  )
+  # The link libraries call links this node with catch_ros2::catch_ros2_with_node_main
+  # to get the default integration test node main function
+  target_link_libraries(turtle_control_test
+    catch_ros2::catch_ros2_with_node_main
+    rclcpp::rclcpp
+    turtlelib::turtlelib
+    tf2::tf2
+    tf2_ros::tf2_ros
+    tf2_geometry_msgs::tf2_geometry_msgs
+    ${geometry_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
+    ${nuturtlebot_msgs_TARGETS}
   )
 
+  install(TARGETS
+    turtle_control_test
+    DESTINATION lib/${PROJECT_NAME}
+  )
+
+  #################
+  ## LAUNCH FILE ##
+  #################
+  # This is the launch file that will be used to run the integration test
+  install(FILES
+    tests/turtle_control_test.launch.xml  
+    DESTINATION share/${PROJECT_NAME}
+  )
+
+  ######################
+  ## INTEGRATION TEST ##
+  ######################
+  # This CMake function allows the integration test to be run
+  # when running "colcon test".
+  catch_ros2_add_integration_test(turtle_control_test.launch.xml
+    LAUNCH_FILE turtle_control_test.launch.xml  # example in XML
+  )
 endif()
 
 ament_package()
