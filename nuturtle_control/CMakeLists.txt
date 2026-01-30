@@ -128,14 +128,26 @@ if(BUILD_TESTING)
     ${cpp_typesupport_target}
   )
 
+  # turtle_circle test
+  add_executable(turtle_circle_test
+    tests/turtle_circle_test.cpp
+  )
+  target_link_libraries(turtle_circle_test
+    catch_ros2::catch_ros2_with_node_main
+    rclcpp::rclcpp
+    ${geometry_msgs_TARGETS}
+  )
+  # install the targets and launch files
   install(TARGETS
     turtle_control_test
     turtle_odom_test
+    turtle_circle_test
     DESTINATION lib/${PROJECT_NAME}
   )
   install(FILES
     tests/turtle_control_test.launch.xml
     tests/turtle_odom_test.launch.xml
+    tests/turtle_circle_test.launch.xml
     DESTINATION share/${PROJECT_NAME}
   )
   catch_ros2_add_integration_test(turtle_control_test.launch.xml
@@ -144,6 +156,10 @@ if(BUILD_TESTING)
   catch_ros2_add_integration_test(turtle_odom_test.launch.xml
     LAUNCH_FILE turtle_odom_test.launch.xml
   )
+  catch_ros2_add_integration_test(turtle_circle_test.launch.xml
+    LAUNCH_FILE turtle_circle_test.launch.xml
+  )
+
 
 
 endif()
