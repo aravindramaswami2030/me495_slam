@@ -7,7 +7,7 @@
 #include <iostream>
 #include <format>
 #include <numbers>
-   
+
 // extra test to ensure consistency between IK and wheel velocity
 TEST_CASE("IK: wheel ordering check") {
     turtlelib::WheelVelocity v{1.0, 2.0};
@@ -100,8 +100,3 @@ TEST_CASE("IK: impossible lateral motion", "[ik - invalid]") {
 
     REQUIRE_THROWS_AS(dd.inverse_kinematics(tw), std::logic_error);
 }
-
-
-
-
-

@@ -93,12 +93,10 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 
   # catch_ros2 integration test code
-
+  # turtle_control_test
   add_executable(turtle_control_test
     tests/turtle_control_test.cpp
   )
-  # The link libraries call links this node with catch_ros2::catch_ros2_with_node_main
-  # to get the default integration test node main function
   target_link_libraries(turtle_control_test
     catch_ros2::catch_ros2_with_node_main
     rclcpp::rclcpp
@@ -112,28 +110,42 @@ if(BUILD_TESTING)
     ${nuturtlebot_msgs_TARGETS}
   )
 
+  # turtle_odom_test
+  add_executable(turtle_odom_test
+    tests/turtle_odom_test.cpp
+  )
+  target_link_libraries(turtle_odom_test
+    catch_ros2::catch_ros2_with_node_main
+    rclcpp::rclcpp
+    turtlelib::turtlelib
+    tf2::tf2
+    tf2_ros::tf2_ros
+    tf2_geometry_msgs::tf2_geometry_msgs
+    ${geometry_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
+    ${nuturtlebot_msgs_TARGETS}
+    ${cpp_typesupport_target}
+  )
+
   install(TARGETS
     turtle_control_test
+    turtle_odom_test
     DESTINATION lib/${PROJECT_NAME}
   )
-
-  #################
-  ## LAUNCH FILE ##
-  #################
-  # This is the launch file that will be used to run the integration test
   install(FILES
-    tests/turtle_control_test.launch.xml  
+    tests/turtle_control_test.launch.xml
+    tests/turtle_odom_test.launch.xml
     DESTINATION share/${PROJECT_NAME}
   )
-
-  ######################
-  ## INTEGRATION TEST ##
-  ######################
-  # This CMake function allows the integration test to be run
-  # when running "colcon test".
   catch_ros2_add_integration_test(turtle_control_test.launch.xml
-    LAUNCH_FILE turtle_control_test.launch.xml  # example in XML
+    LAUNCH_FILE turtle_control_test.launch.xml
   )
+  catch_ros2_add_integration_test(turtle_odom_test.launch.xml
+    LAUNCH_FILE turtle_odom_test.launch.xml
+  )
+
+
 endif()
 
 ament_package()
