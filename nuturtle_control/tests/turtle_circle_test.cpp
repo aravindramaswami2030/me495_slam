@@ -25,5 +25,5 @@ TEST_CASE("circle frequency test", "[circle - hz test]") {
     rclcpp::spin_some(node);
   }
 
-  REQUIRE_THAT(count, Catch::Matchers::WithinRel(1000, 0.1));
+  REQUIRE_THAT(count, Catch::Matchers::WithinRel(1000, 0.05));
 }
