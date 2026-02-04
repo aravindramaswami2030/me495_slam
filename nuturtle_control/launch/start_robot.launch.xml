@@ -5,9 +5,10 @@
     <arg name="config_file_1" default="config/diff_params.yaml" description="Yaml params for the robot"/>
     <arg name="config_file_2" default="config/turtle_control_params.yaml" description="params for circle and odometry nodes"/>
     <arg name="rviz_config_file" default="config/nusim_blue_red.rviz"/>
+    <arg name="jsp" default="true" description="should joint state publisher be launched"/>
 
     <let name="rviz_config_file" value="config/nusim_red.rviz" unless="$(eval '\'$(var robot)\'==\'nusim\'')"/>
-
+    <let name="use_rviz" value="false" if="$(eval '\'$(var robot)\'==\'localhost\'')"/>
     <node pkg="nuturtle_control" exec="circle" if="$(eval '\'$(var cmd_src)\'==\'circle\'')">
         <param from="$(find-pkg-share nuturtle_control)/$(var config_file_2)"/>
     </node>
@@ -31,7 +32,6 @@
     </group>
 
     <group if="$(eval '\'$(var robot)\'==\'localhost\'')">
-        <let name="use_rviz" value="false"/>
         <node pkg="numsr_turtlebot" exec="numsr_turtlebot"/>
         <node pkg="nuturtle_control" exec="odometry">
             <param from="$(find-pkg-share nuturtle_description)/$(var config_file_1)"/>
@@ -45,14 +45,17 @@
     <node pkg="tf2_ros" exec="static_transform_publisher" args="--x 0 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id odom"/>
 
     <group>
+        <let name="jsp" value="false" if="$(eval '\'$(var robot)\'==\'localhost\'')"/>
         <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml">
             <arg name="use_rviz" value="false"/>
             <arg name="color" value="blue"/>
+            <arg name="use_jsp" value="$(var jsp)"/>
         </include>
 
         <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
             <arg name="use_rviz" value="false"/>
             <arg name="color" value="red"/>
+            <arg name="use_jsp" value="$(var jsp)"/>
         </include>
     </group>
 

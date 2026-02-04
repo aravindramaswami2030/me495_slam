@@ -124,7 +124,7 @@ install(TARGETS converter frame_main turtlelib EXPORT turtlelib-targets)
 install(EXPORT turtlelib-targets
         FILE turtlelib-config.cmake
         NAMESPACE turtlelib::
-        DESTINATION lib/cmake/turtlelib)
+        DESTINATION lib/cmake/${PROJECT_NAME})
 
 
 
