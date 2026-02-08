@@ -11,19 +11,22 @@ TEST_CASE("writing to file", "[input/output]") {
     auto svg_file = turtlelib::SVG();
 
     // Draw points, vectors, frames
-    svg_file.draw_point(turtlelib::Point2D(2,2),"purple", "purple");
-    svg_file.draw_vector(turtlelib::Point2D(1,1), turtlelib::Point2D(-1,-1),"red");
-    svg_file.draw_frame(turtlelib::Transform2D(turtlelib::Vector2D(-2,-2),0),"a");
-    svg_file.draw_point(turtlelib::Point2D(3,-4),"purple", "purple");
-    svg_file.draw_vector(turtlelib::Point2D(2,1), turtlelib::Point2D(-1,-1),"blue");
-    svg_file.draw_frame(turtlelib::Transform2D(turtlelib::Vector2D(-2,-2),std::numbers::pi/4),"b");
-    svg_file.draw_frame(turtlelib::Transform2D(turtlelib::Vector2D(0,0),std::numbers::pi/2),"c");
+    svg_file.draw_point(turtlelib::Point2D(2, 2), "purple", "purple");
+    svg_file.draw_vector(turtlelib::Point2D(1, 1), turtlelib::Point2D(-1, -1), "red");
+    svg_file.draw_frame(turtlelib::Transform2D(turtlelib::Vector2D(-2, -2), 0), "a");
+    svg_file.draw_point(turtlelib::Point2D(3, -4), "purple", "purple");
+    svg_file.draw_vector(turtlelib::Point2D(2, 1), turtlelib::Point2D(-1, -1), "blue");
+    svg_file.draw_frame(turtlelib::Transform2D(turtlelib::Vector2D(-2, -2), std::numbers::pi / 4),
+    "b");
+    svg_file.draw_frame(turtlelib::Transform2D(turtlelib::Vector2D(0, 0), std::numbers::pi / 2),
+    "c");
 
     svg_file.finalize();
 
     auto svg_str = svg_file.get_svg_string();
 
-    auto test_string = R"SVG(<svg width="8.500000in" height="11.000000in" viewBox="0 0 816.000000 1056.000000" xmlns="http://www.w3.org/2000/svg">
+    auto test_string =
+    R"SVG(<svg width="8.500000in" height="11.000000in" viewBox="0 0 816.000000 1056.000000" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <marker
      style="overflow:visible"

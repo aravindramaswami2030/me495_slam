@@ -6,23 +6,23 @@
 #include <stdexcept>
 #include <iostream>
 #include <format>
-#include<numbers>
+#include <numbers>
 
 TEST_CASE("Transform2D operator() Vector2D", "[Transform2D operator() Vector2D]") {
     auto tol = 0.001;
-    auto T_id = turtlelib::Transform2D (turtlelib::Vector2D(0,0), 0.0);
+    auto T_id = turtlelib::Transform2D (turtlelib::Vector2D(0, 0), 0.0);
     auto v1 = turtlelib::Vector2D (3, 4);
     auto r1 = T_id(v1);
     REQUIRE_THAT(r1.x, Catch::Matchers::WithinRel(3.0, tol));
     REQUIRE_THAT(r1.y, Catch::Matchers::WithinRel(4.0, tol));
 
-    auto T_rot = turtlelib::Transform2D (turtlelib::Vector2D(0.0,0.0), std::numbers::pi/2);
-    auto r2 = T_rot(turtlelib::Vector2D(1.0,0.0));
+    auto T_rot = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 0.0), std::numbers::pi / 2);
+    auto r2 = T_rot(turtlelib::Vector2D(1.0, 0.0));
     REQUIRE_THAT(r2.x, Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(r2.y, Catch::Matchers::WithinRel(1.0, tol));
 
-    auto Tr = turtlelib::Transform2D (turtlelib::Vector2D(1,2), std::numbers::pi/2);
-    auto r3 = Tr(turtlelib::Vector2D(1,0));
+    auto Tr = turtlelib::Transform2D (turtlelib::Vector2D(1, 2), std::numbers::pi / 2);
+    auto r3 = Tr(turtlelib::Vector2D(1, 0));
     REQUIRE_THAT(r3.x, Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(r3.y, Catch::Matchers::WithinRel(1.0, tol));
 
@@ -36,13 +36,13 @@ TEST_CASE("Transform2D operator() Vector2D", "[Transform2D operator() Vector2D]"
 TEST_CASE("Transform2D inverse", "[Transform2D inverse]") {
     auto tol = 0.001;
 
-    auto T_id = turtlelib::Transform2D (turtlelib::Vector2D(0.0,0.0), 0.0);
+    auto T_id = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 0.0), 0.0);
     auto T_id_inv = T_id.inv();
     REQUIRE_THAT(T_id_inv.rotation(), Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T_id_inv.translation().x, Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T_id_inv.translation().y, Catch::Matchers::WithinAbs(0.0, tol));
 
-    auto T = turtlelib::Transform2D (turtlelib::Vector2D(2.0,3.0), std::numbers::pi/4);
+    auto T = turtlelib::Transform2D (turtlelib::Vector2D(2.0, 3.0), std::numbers::pi / 4);
     auto T_inv = T.inv();
     auto T_comb = T * T_inv;
     REQUIRE_THAT(T_comb.rotation(), Catch::Matchers::WithinAbs(0.0, tol));
@@ -59,25 +59,25 @@ TEST_CASE("Transform2D inverse", "[Transform2D inverse]") {
 TEST_CASE("Transform2D operator*=", "[Transform2D operator*=]") {
     auto tol = 0.001;
 
-    auto T1 = turtlelib::Transform2D (turtlelib::Vector2D(0.0,0.0), 0.0);
-    auto T2 = turtlelib::Transform2D (turtlelib::Vector2D(0.0,0.0), 0.0);
+    auto T1 = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 0.0), 0.0);
+    auto T2 = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 0.0), 0.0);
     T1 *= T2;
     REQUIRE_THAT(T1.rotation(), Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T1.translation().x, Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T1.translation().y, Catch::Matchers::WithinAbs(0.0, tol));
 
-    auto Tr = turtlelib::Transform2D (turtlelib::Vector2D(1.0,0.0), std::numbers::pi/2); 
-    auto Ts = turtlelib::Transform2D (turtlelib::Vector2D(0.0,2.0), 0.0);   
+    auto Tr = turtlelib::Transform2D (turtlelib::Vector2D(1.0, 0.0), std::numbers::pi / 2);
+    auto Ts = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 2.0), 0.0);
     Tr *= Ts;
 
     REQUIRE_THAT(Tr.translation().x, Catch::Matchers::WithinRel(-1.0, tol));
     REQUIRE_THAT(Tr.translation().y, Catch::Matchers::WithinAbs(0.0, tol));
-    REQUIRE_THAT(Tr.rotation(), Catch::Matchers::WithinRel(std::numbers::pi/2, tol));
+    REQUIRE_THAT(Tr.rotation(), Catch::Matchers::WithinRel(std::numbers::pi / 2, tol));
 
-    auto Tr2 = turtlelib::Transform2D (turtlelib::Vector2D(3.0,-2.0), 0.5);
-    auto Ts2 = turtlelib::Transform2D (turtlelib::Vector2D(-1.0,4.0), -0.2);
+    auto Tr2 = turtlelib::Transform2D (turtlelib::Vector2D(3.0, -2.0), 0.5);
+    auto Ts2 = turtlelib::Transform2D (turtlelib::Vector2D(-1.0, 4.0), -0.2);
     Tr2 *= Ts2;
-    REQUIRE_THAT(Tr2.rotation(), Catch::Matchers::WithinRel(0.3, tol)); 
+    REQUIRE_THAT(Tr2.rotation(), Catch::Matchers::WithinRel(0.3, tol));
     REQUIRE_THAT(Tr2.translation().x, Catch::Matchers::WithinRel(0.204715, tol));
     REQUIRE_THAT(Tr2.translation().y, Catch::Matchers::WithinRel(1.0309, tol));
 }
@@ -85,22 +85,22 @@ TEST_CASE("Transform2D operator*=", "[Transform2D operator*=]") {
 TEST_CASE("Operator *", "[Operator *]") {
     auto tol = 0.001;
 
-    auto T1 = turtlelib::Transform2D (turtlelib::Vector2D(0.0,0.0), 0.0);
-    auto T2 = turtlelib::Transform2D (turtlelib::Vector2D(0.0,0.0), 0.0);
+    auto T1 = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 0.0), 0.0);
+    auto T2 = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 0.0), 0.0);
     auto T3 = T1 * T2;
     REQUIRE_THAT(T3.rotation(), Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T3.translation().x, Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T3.translation().y, Catch::Matchers::WithinAbs(0.0, tol));
 
-    auto Tr = turtlelib::Transform2D (turtlelib::Vector2D(1.0,0.0), std::numbers::pi/2); 
-    auto Ts = turtlelib::Transform2D (turtlelib::Vector2D(0.0,2.0), 0.0);
+    auto Tr = turtlelib::Transform2D (turtlelib::Vector2D(1.0, 0.0), std::numbers::pi / 2);
+    auto Ts = turtlelib::Transform2D (turtlelib::Vector2D(0.0, 2.0), 0.0);
     auto T4 = Tr * Ts;
     REQUIRE_THAT(T4.translation().x, Catch::Matchers::WithinRel(-1.0, tol));
     REQUIRE_THAT(T4.translation().y, Catch::Matchers::WithinAbs(0.0, tol));
-    REQUIRE_THAT(T4.rotation(), Catch::Matchers::WithinRel(std::numbers::pi/2, tol));
+    REQUIRE_THAT(T4.rotation(), Catch::Matchers::WithinRel(std::numbers::pi / 2, tol));
 
-    auto Tr2 = turtlelib::Transform2D (turtlelib::Vector2D(-2.0,1.0), 0.3);
-    auto Ts2 = turtlelib::Transform2D (turtlelib::Vector2D(1.5,-0.5), -0.1);
+    auto Tr2 = turtlelib::Transform2D (turtlelib::Vector2D(-2.0, 1.0), 0.3);
+    auto Ts2 = turtlelib::Transform2D (turtlelib::Vector2D(1.5, -0.5), -0.1);
     auto T_rand = Tr2 * Ts2;
     REQUIRE_THAT(T_rand.rotation(), Catch::Matchers::WithinRel(0.2, tol));
     REQUIRE_THAT(T_rand.translation().x, Catch::Matchers::WithinRel(-0.419235, tol));
@@ -108,11 +108,11 @@ TEST_CASE("Operator *", "[Operator *]") {
 
 }
 
-TEST_CASE("Getter for translation", "[getter for translation]"){
+TEST_CASE("Getter for translation", "[getter for translation]") {
     auto tol = 0.001;
     auto T1 = turtlelib::Transform2D();
-    auto T2 = turtlelib::Transform2D(turtlelib::Vector2D(1.0,2.0),0.0);
-    auto T3 = turtlelib::Transform2D(turtlelib::Vector2D(-1.5,2.5));
+    auto T2 = turtlelib::Transform2D(turtlelib::Vector2D(1.0, 2.0), 0.0);
+    auto T3 = turtlelib::Transform2D(turtlelib::Vector2D(-1.5, 2.5));
 
     REQUIRE_THAT(T1.translation().x, Catch::Matchers::WithinAbs(0.0, tol));
     REQUIRE_THAT(T1.translation().y, Catch::Matchers::WithinAbs(0.0, tol));
@@ -126,7 +126,7 @@ TEST_CASE("Getter for translation", "[getter for translation]"){
 }
 
 
-TEST_CASE("Transform2D Operator >>", "[Transform2D Operator >>]"){
+TEST_CASE("Transform2D Operator >>", "[Transform2D Operator >>]") {
     auto is = std::istringstream("0.2 3.6 -5.8");
     auto v1 = turtlelib::Transform2D ();
     auto v2 = turtlelib::Transform2D ();
@@ -207,7 +207,7 @@ TEST_CASE("Transform2D Operator >>", "[Transform2D Operator >>]"){
     REQUIRE_THAT(v2.translation().y, Catch::Matchers::WithinRel(0.0, 0.001));
 }
 
-TEST_CASE("Twist2D Formatter" "[Twist2D Format]"){
+TEST_CASE("Twist2D Formatter" "[Twist2D Format]") {
     auto t = turtlelib::Twist2D (-2.913, -10.5, 13.6);
     auto a = std::format("{:.3f}", t);
     auto b = std::format("{:R.2f}", t);
@@ -225,7 +225,7 @@ TEST_CASE("Twist2D Formatter" "[Twist2D Format]"){
     REQUIRE(g == "<-166.9026 [deg/s], -10.5000, 13.6000>");
 }
 
-TEST_CASE("Transform2D Formatter" "[Transform2D Format]"){
+TEST_CASE("Transform2D Formatter" "[Transform2D Format]") {
     auto v = turtlelib::Vector2D (-10.5, 13.6);
     auto t = turtlelib::Transform2D (v, 9.65375);
     auto a = std::format("{:.3f}", t);
@@ -244,138 +244,138 @@ TEST_CASE("Transform2D Formatter" "[Transform2D Format]"){
     REQUIRE(g == "{-166.8809 [deg], -10.5000 13.6000}");
 }
 
-// tests that other people wrote 
+// tests that other people wrote
 
-TEST_CASE ("Twist2D are corectly inputed via istream.", "[Operator>>]"){ // Anunth, Ramaswami
+TEST_CASE ("Twist2D are corectly inputed via istream.", "[Operator>>]") { // Anunth, Ramaswami
  std::stringstream ss {"<4.2 [rad/s], 3.6, 2.4>"};
  turtlelib::Twist2D t;
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(4.2, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(4.2, 0.000001));
  ss.clear();
 
  ss.str("<4.2 [ra], 3.6, 2.4>");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(4.2, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(4.2, 0.000001));
  ss.clear();
 
  ss.str("<1.2, 3.2, 4.2>");
  ss >> t;
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.2, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(4.2, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(1.2, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.2, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(4.2, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(1.2, 0.000001));
  ss.clear();
 
  ss.str("<4.2 [deg/s], 3.6, 2.4>");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(0.07330, 0.001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(0.07330, 0.001));
  ss.clear();
 
  ss.str("<4.2 [de], 3.6, 2.4>");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(0.07330, 0.001));
- ss.clear(); 
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(0.07330, 0.001));
+ ss.clear();
 
  ss.str("4.2 [rad/s] 3.6 2.4");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(4.2, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(4.2, 0.000001));
  ss.clear();
 
  ss.str("4.2 [ra] 3.6 2.4");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(4.2, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(4.2, 0.000001));
  ss.clear();
 
  ss.str("4.2 3.6 2.4");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(4.2, 0.000001));
- ss.clear(); 
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(4.2, 0.000001));
+ ss.clear();
 
  ss.str("4.2 [deg/s] 3.6 2.4");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(0.07330, 0.001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(0.07330, 0.001));
  ss.clear();
 
  ss.str("4.2 [de] 3.6 2.4");
  ss >> t;
  REQUIRE_FALSE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinRel(3.6, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinRel(2.4, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinRel(0.07330, 0.001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinRel(3.6, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinRel(2.4, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinRel(0.07330, 0.001));
  ss.clear();
- 
+
  t = turtlelib::Twist2D();
  ss.str("asda<4.2, 3.6, 2.4>");
  ss >> t;
  REQUIRE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinAbs(0.0, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinAbs(0.0, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinAbs(0.0, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinAbs(0.0, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinAbs(0.0, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinAbs(0.0, 0.000001));
  ss.clear();
 
  t = turtlelib::Twist2D();
  ss.str("4.2 f 2.4");
  ss >> t;
  REQUIRE(ss.fail());
- REQUIRE_THAT(t.x,Catch::Matchers::WithinAbs(0.0, 0.000001));
- REQUIRE_THAT(t.y,Catch::Matchers::WithinAbs(0.0, 0.000001));
- REQUIRE_THAT(t.omega,Catch::Matchers::WithinAbs(0.0, 0.000001));
+ REQUIRE_THAT(t.x, Catch::Matchers::WithinAbs(0.0, 0.000001));
+ REQUIRE_THAT(t.y, Catch::Matchers::WithinAbs(0.0, 0.000001));
+ REQUIRE_THAT(t.omega, Catch::Matchers::WithinAbs(0.0, 0.000001));
  ss.clear();
- 
+
 }
 
-TEST_CASE ("Test the Transform2D constructors.", "[Constructor]"){ // Anunth, Ramaswami
+TEST_CASE ("Test the Transform2D constructors.", "[Constructor]") { // Anunth, Ramaswami
  turtlelib::Transform2D t_1;
- REQUIRE_THAT(t_1.translation().x,Catch::Matchers::WithinAbs(0, 0.000001));
- REQUIRE_THAT(t_1.translation().y,Catch::Matchers::WithinAbs(0, 0.000001));
- REQUIRE_THAT(t_1.rotation(),Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_1.translation().x, Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_1.translation().y, Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_1.rotation(), Catch::Matchers::WithinAbs(0, 0.000001));
 
  turtlelib::Transform2D t_2 {0.5};
- REQUIRE_THAT(t_2.translation().x,Catch::Matchers::WithinAbs(0, 0.000001));
- REQUIRE_THAT(t_2.translation().y,Catch::Matchers::WithinAbs(0, 0.000001));
- REQUIRE_THAT(t_2.rotation(),Catch::Matchers::WithinRel(0.5, 0.000001));
+ REQUIRE_THAT(t_2.translation().x, Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_2.translation().y, Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_2.rotation(), Catch::Matchers::WithinRel(0.5, 0.000001));
 
- turtlelib::Transform2D t_3 {{0.1,0.2},0.5};
- REQUIRE_THAT(t_3.translation().x,Catch::Matchers::WithinRel(0.1, 0.000001));
- REQUIRE_THAT(t_3.translation().y,Catch::Matchers::WithinRel(0.2, 0.000001));
- REQUIRE_THAT(t_3.rotation(),Catch::Matchers::WithinRel(0.5, 0.000001));
+ turtlelib::Transform2D t_3 {{0.1, 0.2}, 0.5};
+ REQUIRE_THAT(t_3.translation().x, Catch::Matchers::WithinRel(0.1, 0.000001));
+ REQUIRE_THAT(t_3.translation().y, Catch::Matchers::WithinRel(0.2, 0.000001));
+ REQUIRE_THAT(t_3.rotation(), Catch::Matchers::WithinRel(0.5, 0.000001));
 
- turtlelib::Transform2D t_4 {{0.1,0.2},10.3};
- REQUIRE_THAT(t_4.translation().x,Catch::Matchers::WithinRel(0.1, 0.000001));
- REQUIRE_THAT(t_4.translation().y,Catch::Matchers::WithinRel(0.2, 0.000001));
- REQUIRE_THAT(t_4.rotation(),Catch::Matchers::WithinRel(-2.2663706, 0.001));
+ turtlelib::Transform2D t_4 {{0.1, 0.2}, 10.3};
+ REQUIRE_THAT(t_4.translation().x, Catch::Matchers::WithinRel(0.1, 0.000001));
+ REQUIRE_THAT(t_4.translation().y, Catch::Matchers::WithinRel(0.2, 0.000001));
+ REQUIRE_THAT(t_4.rotation(), Catch::Matchers::WithinRel(-2.2663706, 0.001));
 
  turtlelib::Transform2D t_5 {10.3};
- REQUIRE_THAT(t_5.translation().x,Catch::Matchers::WithinAbs(0, 0.000001));
- REQUIRE_THAT(t_5.translation().y,Catch::Matchers::WithinAbs(0, 0.000001));
- REQUIRE_THAT(t_5.rotation(),Catch::Matchers::WithinRel(-2.2663706, 0.000001));
+ REQUIRE_THAT(t_5.translation().x, Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_5.translation().y, Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_5.rotation(), Catch::Matchers::WithinRel(-2.2663706, 0.000001));
 
 }
 
-TEST_CASE ("Test the operator on Point2D.", "[Point2D Transform]"){ // Anunth, Ramaswami
+TEST_CASE ("Test the operator on Point2D.", "[Point2D Transform]") { // Anunth, Ramaswami
  turtlelib::Transform2D T1;
  turtlelib::Point2D p1{1.2, -3.4};
  turtlelib::Point2D p2 = T1(p1);
@@ -431,15 +431,15 @@ TEST_CASE ("Test the operator on Point2D.", "[Point2D Transform]"){ // Anunth, R
  REQUIRE_THAT(p15.x, Catch::Matchers::WithinRel(1.0, 1e-6));
  REQUIRE_THAT(p15.y, Catch::Matchers::WithinRel(2.0, 1e-6));
  REQUIRE_THAT(p16.x, Catch::Matchers::WithinRel(
- std::cos(0.25)*1.0 - std::sin(0.25)*2.0 + 0.5, 1e-6));
+ std::cos(0.25) * 1.0 - std::sin(0.25) * 2.0 + 0.5, 1e-6));
  REQUIRE_THAT(p16.y, Catch::Matchers::WithinRel(
- std::sin(0.25)*1.0 + std::cos(0.25)*2.0 - 0.5, 1e-6));
- 
+ std::sin(0.25) * 1.0 + std::cos(0.25) * 2.0 - 0.5, 1e-6));
+
 
 }
 
 
-TEST_CASE ("Test the operator on Twist2D.", "[Twist2D Transform]"){ // Anunth, Ramaswami
+TEST_CASE ("Test the operator on Twist2D.", "[Twist2D Transform]") { // Anunth, Ramaswami
  turtlelib::Transform2D T1;
  turtlelib::Twist2D v1;
  v1.omega = 1.2;
@@ -461,8 +461,8 @@ TEST_CASE ("Test the operator on Twist2D.", "[Twist2D Transform]"){ // Anunth, R
  turtlelib::Twist2D v4 = T2(v3);
 
  REQUIRE_THAT(v4.omega, Catch::Matchers::WithinRel(2.0, 1e-6));
- REQUIRE_THAT(v4.x, Catch::Matchers::WithinRel(5.0, 1e-6)); 
- REQUIRE_THAT(v4.y, Catch::Matchers::WithinRel(-1.0, 1e-6)); 
+ REQUIRE_THAT(v4.x, Catch::Matchers::WithinRel(5.0, 1e-6));
+ REQUIRE_THAT(v4.y, Catch::Matchers::WithinRel(-1.0, 1e-6));
 
  turtlelib::Transform2D T3{std::numbers::pi / 2.0};
  turtlelib::Twist2D v5;
@@ -498,9 +498,9 @@ TEST_CASE ("Test the operator on Twist2D.", "[Twist2D Transform]"){ // Anunth, R
 
  REQUIRE_THAT(v10.omega, Catch::Matchers::WithinRel(0.0, 1e-6));
  REQUIRE_THAT(v10.x, Catch::Matchers::WithinRel(
- std::cos(0.7)*1.0 - std::sin(0.7)*2.0, 1e-6));
+ std::cos(0.7) * 1.0 - std::sin(0.7) * 2.0, 1e-6));
  REQUIRE_THAT(v10.y, Catch::Matchers::WithinRel(
- std::sin(0.7)*1.0 + std::cos(0.7)*2.0, 1e-6));
+ std::sin(0.7) * 1.0 + std::cos(0.7) * 2.0, 1e-6));
 
  turtlelib::Transform2D T6{10.3};
  turtlelib::Twist2D v11;
@@ -527,34 +527,34 @@ TEST_CASE ("Test the operator on Twist2D.", "[Twist2D Transform]"){ // Anunth, R
  REQUIRE_THAT(v13.y, Catch::Matchers::WithinRel(3.0, 1e-6));
  REQUIRE_THAT(v14.omega, Catch::Matchers::WithinRel(1.0, 1e-6));
  REQUIRE_THAT(v14.x, Catch::Matchers::WithinRel(
- std::cos(0.3)*2.0 - std::sin(0.3)*3.0 + 1.0*0.5, 1e-6));
+ std::cos(0.3) * 2.0 - std::sin(0.3) * 3.0 + 1.0 * 0.5, 1e-6));
  REQUIRE_THAT(v14.y, Catch::Matchers::WithinRel(
- std::sin(0.3)*2.0 + std::cos(0.3)*3.0 - 1.0*0.5, 1e-6));
+ std::sin(0.3) * 2.0 + std::cos(0.3) * 3.0 - 1.0 * 0.5, 1e-6));
 }
 
-TEST_CASE ("Test Getter for Rotation", "[Rotation Getter]"){ // Anunth, Ramaswami
+TEST_CASE ("Test Getter for Rotation", "[Rotation Getter]") { // Anunth, Ramaswami
  turtlelib::Transform2D t_1;
- REQUIRE_THAT(t_1.rotation(),Catch::Matchers::WithinAbs(0, 0.000001));
+ REQUIRE_THAT(t_1.rotation(), Catch::Matchers::WithinAbs(0, 0.000001));
 
  turtlelib::Transform2D t_2 {0.5};
- REQUIRE_THAT(t_2.rotation(),Catch::Matchers::WithinRel(0.5, 0.000001));
+ REQUIRE_THAT(t_2.rotation(), Catch::Matchers::WithinRel(0.5, 0.000001));
 
- turtlelib::Transform2D t_3 {{0.1,0.2},0.5};
- REQUIRE_THAT(t_3.rotation(),Catch::Matchers::WithinRel(0.5, 0.000001));
+ turtlelib::Transform2D t_3 {{0.1, 0.2}, 0.5};
+ REQUIRE_THAT(t_3.rotation(), Catch::Matchers::WithinRel(0.5, 0.000001));
 }
 
 TEST_CASE("Test integrate twist function", "[integrate twist]") {
     // pure trans
-    auto twist_trans = turtlelib::Twist2D(0,1,2);
+    auto twist_trans = turtlelib::Twist2D(0, 1, 2);
     auto new_frame_t = turtlelib::integrate_twist(twist_trans);
     // pure rotation
-    auto twist_rot = turtlelib::Twist2D(1,0,0);
+    auto twist_rot = turtlelib::Twist2D(1, 0, 0);
     auto new_frame_r = turtlelib::integrate_twist(twist_rot);
     // combined
-    auto twist_comb = turtlelib::Twist2D(1,1,1);
+    auto twist_comb = turtlelib::Twist2D(1, 1, 1);
     auto new_frame_c = turtlelib::integrate_twist(twist_comb);
 
-    auto twist_comb1 = turtlelib::Twist2D(1,3,2);
+    auto twist_comb1 = turtlelib::Twist2D(1, 3, 2);
     auto new_frame_c1 = turtlelib::integrate_twist(twist_comb1);
 
     REQUIRE_THAT(new_frame_t.translation().x, Catch::Matchers::WithinRel(1.0, 0.000001));
@@ -574,6 +574,3 @@ TEST_CASE("Test integrate twist function", "[integrate twist]") {
     REQUIRE_THAT(new_frame_c1.rotation(), Catch::Matchers::WithinAbs(1.0, 0.000001));
 
 }
-
-
-
