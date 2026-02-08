@@ -49,16 +49,19 @@ This package contains nodes that convert velocity commands into wheel commands, 
 
 The nodes in this package can be started using a launch file with the following command: 
 ```ros2 launch nuturtle_control start_robot.launch.xml cmd_src:=X robot:=Y use_rviz:=Z```
-- X can take the following values:
-    - circle to start the circle node
-    - teleop to start the turtlebot3_teleop teleop_twist_keyboard
-    - none to start nothing, another node not started by this launchfile will publish the cmd_vel commands
-- Y can take the following values:
-    - nusim: launch the robot in simulator, not the real robot
-    - localhost: run code on the real robot, simulator node is not launched
-    - None: Essentially no nodes are launched
-- Z can take the following values:
-    - true to display rviz
-    - false to not display rviz (this must be true to robot is localhost)
+
+#### X
+- circle to start the circle node
+- teleop to start the turtlebot3_teleop teleop_twist_keyboard
+- none to start nothing, another node not started by this launchfile will publish the cmd_vel commands
+
+#### Y
+- nusim: launch the robot in simulator, not the real robot
+- localhost: run code on the real robot, simulator node is not launched
+- None: Essentially no nodes are launched
+
+#### Z
+- true to display rviz
+- false to not display rviz (this must be true to robot is localhost)
 
 
