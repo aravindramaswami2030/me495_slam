@@ -96,7 +96,6 @@ Twist2D Transform2D::operator()(Twist2D v) const
   auto new_w = v.omega;
   auto new_vel_x = v_trans.y * v.omega + v.x * std::cos(v_rot) - v.y * std::sin(v_rot);
   auto new_vel_y = -v_trans.x * v.omega + v.x * std::sin(v_rot) + v.y * std::cos(v_rot);
-  auto new_twist = Twist2D (new_w, new_vel_x, new_vel_y);
   return {new_w, new_vel_x, new_vel_y};
 }
 

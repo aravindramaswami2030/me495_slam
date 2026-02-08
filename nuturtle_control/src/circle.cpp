@@ -6,10 +6,10 @@
 ///
 /// @section PUBLISHES:
 ///   cmd_vel (geometry_msgs::msg::Twist): twist for the robot to execute
-///  
+///
 /// @section SERVERS:
 ///   control (nuturtle_control::srv::Control): Robot will execute a circle at the given radius and speed
-///   reverse (std_srvs::srv::Empty): Reverse the direction of travel along the circle 
+///   reverse (std_srvs::srv::Empty): Reverse the direction of travel along the circle
 ///   stop (std_srvs::srv::Empty): Stop the robot at the current position
 ///
 

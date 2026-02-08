@@ -22,9 +22,9 @@
 ///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of obstacles
 ///   red/sensor_data (nuturtlebot_msgs::msg::SensorData): Simulated sensor data
 ///   tf2 broadcaster (tf2_ros::TransformBroadcaster): broadcasts tf between nusim/world and red/base_footprint
-/// 
+///
 /// @section SUBSCRIBES:
-///   red/wheel_cmd (nuturtlebot_msgs::msg::WheelCommands): Simulated wheel commands   
+///   red/wheel_cmd (nuturtlebot_msgs::msg::WheelCommands): Simulated wheel commands
 ///
 /// @section SERVERS:
 ///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state
