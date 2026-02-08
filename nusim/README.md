@@ -42,8 +42,7 @@ The following ROS parameters can be used to configure the simulator behavior and
 |`wheel_radius`| Radius of the wheels |
 
 
-These parameters can be specified in config/basic_world.yaml. Note, obstacles.x and obstacles.y must have
-the same length, or the node will throw an error. 
+These parameters can be specified in config/basic_world.yaml and nuturtle_description/config/diff_params.yaml Note, obstacles.x and obstacles.y must have the same length, or the node will throw an error. 
 
 ## RViz Screenshot
 
