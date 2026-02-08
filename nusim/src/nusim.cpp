@@ -162,14 +162,14 @@ private:
   void draw_walls()
   {
     constexpr double wall_thickness = 0.125;
-    auto coords1 = std::vector<double> {-arena_x / 2 - wall_thickness / 2, 0.0}; //left wall
-    auto coords2 = std::vector<double> {arena_x / 2 + wall_thickness / 2, 0.0}; // right wall
-    auto coords3 = std::vector<double> {0.0, arena_y / 2 + wall_thickness / 2}; // top wall
-    auto coords4 = std::vector<double> {0.0, -arena_y / 2 - wall_thickness / 2}; // bottom wall
+    auto coords1 = std::vector<double> {-arena_x / 2.0 - wall_thickness / 2.0, 0.0}; //left wall
+    auto coords2 = std::vector<double> {arena_x / 2.0 + wall_thickness / 2.0, 0.0}; // right wall
+    auto coords3 = std::vector<double> {0.0, arena_y / 2.0 + wall_thickness / 2.0}; // top wall
+    auto coords4 = std::vector<double> {0.0, -arena_y / 2.0 - wall_thickness / 2.0}; // bottom wall
     auto w1 = draw_wall(0, wall_thickness, arena_y, coords1);
     auto w2 = draw_wall(1, wall_thickness, arena_y, coords2);
-    auto w3 = draw_wall(2, arena_x + 2 * wall_thickness, wall_thickness, coords3);
-    auto w4 = draw_wall(3, arena_x + 2 * wall_thickness, wall_thickness, coords4);
+    auto w3 = draw_wall(2, arena_x + 2.0 * wall_thickness, wall_thickness, coords3);
+    auto w4 = draw_wall(3, arena_x + 2.0 * wall_thickness, wall_thickness, coords4);
     auto wall_vec = std::vector<visualization_msgs::msg::Marker> {w1, w2, w3, w4};
     auto walls = visualization_msgs::msg::MarkerArray();
     walls.markers = wall_vec;
@@ -223,8 +223,8 @@ private:
     c1.ns = "red";
     c1.type = visualization_msgs::msg::Marker::CYLINDER;
     c1.action = visualization_msgs::msg::Marker::ADD;
-    c1.scale.x = radius * 2;
-    c1.scale.y = radius * 2;
+    c1.scale.x = radius * 2.0;
+    c1.scale.y = radius * 2.0;
     c1.scale.z = 0.25;
     c1.pose.position.x = x;
     c1.pose.position.y = y;

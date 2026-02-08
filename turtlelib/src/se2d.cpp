@@ -62,45 +62,28 @@ Vector2D operator*(Vector2D lhs, const double scalar)
   return lhs *= scalar;
 }
 
-    // implementing Trans2D Class
-Transform2D::Transform2D()
-{
-  v_trans = Vector2D(0, 0);
-  v_rot = 0.0;
-}
+// implementing Trans2D Class
+Transform2D::Transform2D(): v_trans{0.0, 0.0}, v_rot{0.0} {}
 
-Transform2D::Transform2D(Vector2D trans)
-{
-  v_trans = trans;
-  v_rot = 0.0;
-}
+Transform2D::Transform2D(Vector2D trans): v_trans{trans}, v_rot{0.0} {}
 
-Transform2D::Transform2D(double radians)
-{
-  v_trans = Vector2D(0, 0);
-  v_rot = normalize_angle(radians);
-}
 
-Transform2D::Transform2D(Vector2D trans, double radians)
-{
-  v_trans = trans;
-  v_rot = normalize_angle(radians);
-}
+Transform2D::Transform2D(double radians): v_trans{0.0, 0.0}, v_rot{normalize_angle(radians)} {}
+
+Transform2D::Transform2D(Vector2D trans, double radians): v_trans{trans}, v_rot{normalize_angle(radians)} {}
 
 Point2D Transform2D::operator()(Point2D p) const
 {
   auto new_p_x = p.x * std::cos(v_rot) - p.y * std::sin(v_rot) + v_trans.x;
   auto new_p_y = p.x * std::sin(v_rot) + p.y * std::cos(v_rot) + v_trans.y;
-  auto new_point = Point2D (new_p_x, new_p_y);
-  return new_point;
+  return {new_p_x, new_p_y};
 }
 
 Vector2D Transform2D::operator()(Vector2D v) const
 {
   auto new_v_x = v.x * std::cos(v_rot) - v.y * std::sin(v_rot);
   auto new_v_y = v.x * std::sin(v_rot) + v.y * std::cos(v_rot);
-  auto new_vector = Vector2D (new_v_x, new_v_y);
-  return new_vector;
+  return {new_v_x, new_v_y};
 
 }
 
@@ -110,7 +93,7 @@ Twist2D Transform2D::operator()(Twist2D v) const
   auto new_vel_x = v_trans.y * v.omega + v.x * std::cos(v_rot) - v.y * std::sin(v_rot);
   auto new_vel_y = -v_trans.x * v.omega + v.x * std::sin(v_rot) + v.y * std::cos(v_rot);
   auto new_twist = Twist2D (new_w, new_vel_x, new_vel_y);
-  return new_twist;
+  return {new_w, new_vel_x, new_vel_y};
 }
 
 Transform2D Transform2D::inv() const
@@ -119,8 +102,7 @@ Transform2D Transform2D::inv() const
   auto new_trans_x = -v_trans.x * std::cos(v_rot) - v_trans.y * std::sin(v_rot);
   auto new_trans_y = -v_trans.y * std::cos(v_rot) + v_trans.x * std::sin(v_rot);
   auto new_vec2d = Vector2D (new_trans_x, new_trans_y);
-  auto new_transform = Transform2D (new_vec2d, new_rot);
-  return new_transform;
+  return {new_vec2d, new_rot};
 }
 
 Transform2D & Transform2D::operator*=(const Transform2D & rhs)

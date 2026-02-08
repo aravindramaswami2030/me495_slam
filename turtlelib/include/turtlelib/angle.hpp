@@ -34,7 +34,7 @@ constexpr double deg2rad(double deg)
         // would need to define your own constant for pi.
         // You should use the standardized value now
   using std::numbers::pi;
-  return deg * pi / 180;
+  return deg * pi / 180.0;
 }
 
     /// \brief Convert radians to degrees
@@ -43,7 +43,7 @@ constexpr double deg2rad(double deg)
 constexpr double rad2deg(double rad)
 {
   using std::numbers::pi;
-  return rad * 180 / pi;
+  return rad * 180.0 / pi;
 }
 
     /// \brief Wrap an angle to (-PI, PI]
@@ -53,15 +53,15 @@ constexpr double normalize_angle(double rad)
 {
         // NOTE: You will receive partial credit only if this function uses loops.
   using std::numbers::pi;
-  auto n = static_cast<long>((rad + pi) / (2 * pi));
+  auto n = static_cast<long>((rad + pi) / (2.0 * pi));
         // correct when rad + pi is negative
   if ((rad < -pi)) {
     n--;
   }
-  auto norm_angle = rad - n * 2 * pi;
+  auto norm_angle = rad - n * 2.0 * pi;
         // wrap angle back to (-pi, pi]
   if (norm_angle <= -pi) {
-    norm_angle += 2 * pi;
+    norm_angle += 2.0 * pi;
   }
   return norm_angle;
 }
