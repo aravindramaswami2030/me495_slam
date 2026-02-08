@@ -17,6 +17,8 @@ Task B.6
 Task B.7
 Task B.8
 Task B.9
+Task B.10
+Task B.11
 Task C.1
 Task C.2
 Task C.3
@@ -24,3 +26,15 @@ Task C.4
 Task C.5
 Task C.6
 Task C.7
+Task C.8
+Task D.1
+Task D.2
+Task D.3
+Task E.1
+Task E.2
+Task E.3
+Task E.4
+Task E.5
+Task F.1
+Task F.2
+Task F.3
