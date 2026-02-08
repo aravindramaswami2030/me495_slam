@@ -63,14 +63,18 @@ Vector2D operator*(Vector2D lhs, const double scalar)
 }
 
 // implementing Trans2D Class
-Transform2D::Transform2D(): v_trans{0.0, 0.0}, v_rot{0.0} {}
+Transform2D::Transform2D()
+: v_trans{0.0, 0.0}, v_rot{0.0} {}
 
-Transform2D::Transform2D(Vector2D trans): v_trans{trans}, v_rot{0.0} {}
+Transform2D::Transform2D(Vector2D trans)
+: v_trans{trans}, v_rot{0.0} {}
 
 
-Transform2D::Transform2D(double radians): v_trans{0.0, 0.0}, v_rot{normalize_angle(radians)} {}
+Transform2D::Transform2D(double radians)
+: v_trans{0.0, 0.0}, v_rot{normalize_angle(radians)} {}
 
-Transform2D::Transform2D(Vector2D trans, double radians): v_trans{trans}, v_rot{normalize_angle(radians)} {}
+Transform2D::Transform2D(Vector2D trans, double radians)
+: v_trans{trans}, v_rot{normalize_angle(radians)} {}
 
 Point2D Transform2D::operator()(Point2D p) const
 {
