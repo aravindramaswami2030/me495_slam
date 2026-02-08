@@ -1,24 +1,16 @@
 /// \file
-/// \brief Sets up simulator for turtlebot3_burger robot
+/// \brief Publishes control inputs to drive the robot in a circle (cw or ccw)
 ///
-/// PARAMETERS:
-///   rate (double): Simulation update rate in Hz, default is 100.0 hz
-///   x0 (double): Initial x position of the robot in the world frame, default is 0.0
-///   y0 (double): Initial y position of the robot in the world frame, default is 0.0
-///   theta0 (double): Initial orientation of the robot in radians, default is 0.0
-///   arena_x (double): Length of the arena in the x-direction, default is 5.0
-///   arena_y (double): Length of the arena in the y-direction, default is 5.0
-///   obstacles.x (std::vector<double>): x positions of circular obstacles in the world frame
-///   obstacles.y (std::vector<double>): y positions of circular obstacles in the world frame
-///   obstacles.r (double): Radius of circular obstacle (all must be the same)
+/// @section PARAMETERS:
+///   frequency (double): frequency to send control inputs. Default is 100 hz
 ///
-/// PUBLISHES:
-///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep
-///   ~/real_walls (visualization_msgs::msg::MarkerArray): Visualization of arena walls
-///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of obstacles
-
-/// SERVERS:
-///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state
+/// @section PUBLISHES:
+///   cmd_vel (geometry_msgs::msg::Twist): twist for the robot to execute
+///  
+/// @section SERVERS:
+///   control (nuturtle_control::srv::Control): Robot will execute a circle at the given radius and speed
+///   reverse (std_srvs::srv::Empty): Reverse the direction of travel along the circle 
+///   stop (std_srvs::srv::Empty): Stop the robot at the current position
 ///
 
 #include <chrono>
@@ -37,11 +29,9 @@ using namespace std::chrono_literals;
 class Circle : public rclcpp::Node
 {
 public:
-  /// \brief Constructs the NuSimulator node
+  /// \brief Constructs the Circle Node
   ///
-  /// Initializes ROS parameters, publishers, services, timers, and TF broadcasters.
-  /// Publishes the arena walls and obstacles upon startup.
-  /// Sets the initial pose of the robot.
+  /// Initializes ROS parameters, publishers and services
   Circle()
   : Node("circle")
   {
@@ -102,7 +92,7 @@ private:
 
 
 };
-/// \brief Entry point for the NuSimulator ROS2 node
+/// \brief Entry point for the Circle ROS2 node
 int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);

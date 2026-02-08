@@ -1,24 +1,22 @@
 /// \file
-/// \brief Sets up simulator for turtlebot3_burger robot
+/// \brief Sets up odometry node for the robot and publishes odom data based on joint state data
 ///
-/// PARAMETERS:
-///   rate (double): Simulation update rate in Hz, default is 100.0 hz
-///   x0 (double): Initial x position of the robot in the world frame, default is 0.0
-///   y0 (double): Initial y position of the robot in the world frame, default is 0.0
-///   theta0 (double): Initial orientation of the robot in radians, default is 0.0
-///   arena_x (double): Length of the arena in the x-direction, default is 5.0
-///   arena_y (double): Length of the arena in the y-direction, default is 5.0
-///   obstacles.x (std::vector<double>): x positions of circular obstacles in the world frame
-///   obstacles.y (std::vector<double>): y positions of circular obstacles in the world frame
-///   obstacles.r (double): Radius of circular obstacle (all must be the same)
+/// @section PARAMETERS:
+///   body_id (std::string): Name of the base_link in the robot. Default is base_footprint.
+///   odom_id (std::string): Name of the odom frame to publish to. Default is odom.
+///   wheel_left (std::string): Name of the left wheel joint in the robot.
+///   wheel_right (std::string): Name of the right wheel joint in the robot.
+///   wheel_radius (double): Radius of the wheels. Default 0.16m.
 ///
-/// PUBLISHES:
-///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep
-///   ~/real_walls (visualization_msgs::msg::MarkerArray): Visualization of arena walls
-///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of obstacles
-
-/// SERVERS:
-///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state
+/// @section PUBLISHES:
+///   odom (nav_msgs::msg::Odometry): Odometry information
+///   tf_broadcaster (tf2_ros::TransformBroadcaster): publishes tf frame between body_id and odom_id
+///
+/// @section SUBSCRIBES:
+///   joint_states (sensor_msgs::msg::JointState): joint states of the robot
+///
+/// @section SERVERS:
+///   initial_pose (nuturtle_control::srv::InitialPose): Resets the odometry to the specified pose.
 ///
 
 #include <chrono>
@@ -43,11 +41,9 @@ using namespace std::chrono_literals;
 class Odometry : public rclcpp::Node
 {
 public:
-  /// \brief Constructs the NuSimulator node
+  /// \brief Constructs the Odometry node
   ///
-  /// Initializes ROS parameters, publishers, services, timers, and TF broadcasters.
-  /// Publishes the arena walls and obstacles upon startup.
-  /// Sets the initial pose of the robot.
+  /// Initializes ROS parameters, publishers, subscribers, services
   Odometry()
   : Node("odometry"), dd_robot(0.0, 0.0)
   {

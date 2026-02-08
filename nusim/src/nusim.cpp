@@ -1,7 +1,7 @@
 /// \file
 /// \brief Sets up simulator for turtlebot3_burger robot
 ///
-/// PARAMETERS:
+/// @section PARAMETERS:
 ///   rate (double): Simulation update rate in Hz, default is 100.0 hz
 ///   x0 (double): Initial x position of the robot in the world frame, default is 0.0
 ///   y0 (double): Initial y position of the robot in the world frame, default is 0.0
@@ -11,13 +11,22 @@
 ///   obstacles.x (std::vector<double>): x positions of circular obstacles in the world frame
 ///   obstacles.y (std::vector<double>): y positions of circular obstacles in the world frame
 ///   obstacles.r (double): Radius of circular obstacle (all must be the same)
+///   motor_cmd_per_rad_sec (double): Conversion between mcu and rad/s. Default is 41.6666666667 mcu/rad/s
+///   encoder_ticks_per_rad (double): Conversion between encoder ticks. Default is 651.898646904 ticks/rad
+///   track_width (double): Perpendicular distance between left and right wheels. Default is 0.033m
+///   wheel_radius (double): Radius of the wheels. Default 0.16m
 ///
-/// PUBLISHES:
+/// @section PUBLISHES:
 ///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep
 ///   ~/real_walls (visualization_msgs::msg::MarkerArray): Visualization of arena walls
 ///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of obstacles
-
-/// SERVERS:
+///   red/sensor_data (nuturtlebot_msgs::msg::SensorData): Simulated sensor data
+///   tf2 broadcaster (tf2_ros::TransformBroadcaster): broadcasts tf between nusim/world and red/base_footprint
+/// 
+/// @section SUBSCRIBES:
+///   red/wheel_cmd (nuturtlebot_msgs::msg::WheelCommands): Simulated wheel commands   
+///
+/// @section SERVERS:
 ///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state
 ///
 
@@ -79,7 +88,7 @@ public:
     tf2::Quaternion q;
     q.setRPY(0, 0, theta0);
     gt_pose.pose.orientation = tf2::toMsg(q);
-    // timer publisher, reset service
+    // timer, publisher, reset service
     publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
     timer_ = create_timer(1.0s / rate, std::bind(&NuSimulator::timer_callback, this));
     reset_service_ = create_service<std_srvs::srv::Empty>("~/reset",
@@ -253,13 +262,14 @@ private:
     gt_pose.pose.orientation = tf2::toMsg(q);
   }
 
+  /// process wheel callbackj
   void wheel_callback(const nuturtlebot_msgs::msg::WheelCommands::SharedPtr msg)
   {
     left_wheel_speed = (msg->left_velocity) / motor_conv;
     right_wheel_speed = (msg->right_velocity) / motor_conv;
   }
 
-  /// \brief Advances the simulation and publishes state and time information
+  /// \brief Advances the simulation and publishes state, time, tf information
   void timer_callback()
   {
     auto message = std_msgs::msg::UInt64();

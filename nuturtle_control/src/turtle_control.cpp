@@ -1,24 +1,19 @@
 /// \file
-/// \brief Sets up simulator for turtlebot3_burger robot
+/// \brief Sets interface between the simulator/real robot and the odometry and other controller nodes
 ///
-/// PARAMETERS:
-///   rate (double): Simulation update rate in Hz, default is 100.0 hz
-///   x0 (double): Initial x position of the robot in the world frame, default is 0.0
-///   y0 (double): Initial y position of the robot in the world frame, default is 0.0
-///   theta0 (double): Initial orientation of the robot in radians, default is 0.0
-///   arena_x (double): Length of the arena in the x-direction, default is 5.0
-///   arena_y (double): Length of the arena in the y-direction, default is 5.0
-///   obstacles.x (std::vector<double>): x positions of circular obstacles in the world frame
-///   obstacles.y (std::vector<double>): y positions of circular obstacles in the world frame
-///   obstacles.r (double): Radius of circular obstacle (all must be the same)
+/// @section PARAMETERS:
+///   motor_cmd_per_rad_sec (double): Conversion between mcu and rad/s. Default is 41.6666666667 mcu/rad/s
+///   encoder_ticks_per_rad (double): Conversion between encoder ticks. Default is 651.898646904 ticks/rad
+///   track_width (double): Perpendicular distance between left and right wheels. Default is 0.033m
+///   wheel_radius (double): Radius of the wheels. Default 0.16m
 ///
-/// PUBLISHES:
-///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep
-///   ~/real_walls (visualization_msgs::msg::MarkerArray): Visualization of arena walls
-///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of obstacles
-
-/// SERVERS:
-///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state
+/// @section PUBLISHES:
+///   wheel_cmd (nuturtlebot_msgs::msg::WheelCommands): publish left and right wheel velocities
+///   joint_states (sensor_msgs::msg::JointState): publish joint states
+///
+/// @section SUBSCRIBES:
+///   cmd_vel (geometry_msgs::msg::Twist): current input twist
+///   sensor_data (nuturtlebot_msgs::msg::SensorData): encoder data from either robot or simulator
 ///
 
 #include <chrono>
