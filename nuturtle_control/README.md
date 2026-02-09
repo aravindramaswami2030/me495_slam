@@ -65,3 +65,16 @@ The nodes in this package can be started using a launch file with the following 
 - false to not display rviz (this must be true to robot is localhost)
 
 
+This shows an example of the real robot moving in a cirlce. After two circles, the 
+final odometry position is:
+
+
+<img width="2560" height="1600" alt="Screenshot from 2026-02-03 21-10-12" src="https://github.com/user-attachments/assets/fb50f1e4-c97d-41f9-b5a8-3c8e7b6cb1c4" />
+
+
+
+https://github.com/user-attachments/assets/86d640cd-8e90-4588-8555-b1632884fef4
+
+
+
+
