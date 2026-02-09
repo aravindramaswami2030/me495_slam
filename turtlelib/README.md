@@ -59,6 +59,17 @@ Key features:
 
 This header is useful for visual debugging of 2D transformations. 
 
+### `diff_drive.hpp`
+
+Models a differential drive robot with two wheels.
+
+Key Features
+- store robot position and wheel position
+- compute inverse kinematics given an input twist
+- compute forward kinematics given a new wheel position
+- this class is used extensively in the nuturtle_control pkg
+- docs/Kinematics.pdf derives the formulas and equations implemented in the class
+
 ## Usage
 
 Standard include tags are used to add these header files to cpp programs
@@ -67,3 +78,4 @@ Standard include tags are used to add these header files to cpp programs
 #include "turtlelib/angle.hpp"
 #include "turtlelib/geometry2d.hpp"
 #include "turtlelib/se2d.hpp"
+#include "turtlelib/diff_drive.hpp"
