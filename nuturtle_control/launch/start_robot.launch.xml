@@ -28,7 +28,12 @@
             <param from="$(find-pkg-share nuturtle_description)/$(var config_file_1)"/>
             <remap from="wheel_cmd" to="red/wheel_cmd"/>
             <remap from="sensor_data" to="red/sensor_data"/>
-        </node>        
+        </node>
+        <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+            <arg name="use_rviz" value="false"/>
+            <arg name="color" value="red"/>
+            <arg name="use_jsp" value="false"/>
+        </include>        
     </group>
 
     <group if="$(eval '\'$(var robot)\'==\'localhost\'')">
@@ -52,12 +57,6 @@
         <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml">
             <arg name="use_rviz" value="false"/>
             <arg name="color" value="blue"/>
-            <arg name="use_jsp" value="$(var jsp)"/>
-        </include>
-
-        <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
-            <arg name="use_rviz" value="false"/>
-            <arg name="color" value="red"/>
             <arg name="use_jsp" value="$(var jsp)"/>
         </include>
     </group>

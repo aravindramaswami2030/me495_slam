@@ -36,6 +36,8 @@
 #include <format>
 #include <vector>
 #include <stdexcept>
+#include <random>
+#include <cmath>
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
 #include "std_msgs/msg/u_int64.hpp"
@@ -79,6 +81,10 @@ public:
     encoder_conv = declare_parameter("encoder_ticks_per_rad", 651.898646904);
     track_width = declare_parameter<double>("track_width", 0.033);
     wheel_radius = declare_parameter<double>("wheel_radius", 0.16);
+    input_noise = declare_parameter("input_noise", 0.0);
+    slip_fraction = declare_parameter("slip_fraction", 0.0);
+    basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.0);
+    max_range = declare_parameter("max_range", 0.0);
     // setup true robot pose
     gt_pose.header.frame_id = "nusim/world";
     gt_pose.header.stamp = get_clock()->now();
@@ -91,6 +97,7 @@ public:
     // timer, publisher, reset service
     publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
     timer_ = create_timer(1.0s / rate, std::bind(&NuSimulator::timer_callback, this));
+    marker_timer_ = create_timer(1.0s / 5, std::bind(&NuSimulator::marker_timer_callback, this));
     reset_service_ = create_service<std_srvs::srv::Empty>("~/reset",
         std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,
       std::placeholders::_2));
@@ -107,6 +114,7 @@ public:
     wall_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("~/real_walls", qos);
     obstacle_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("~/real_obstacles",
       qos);
+    marker_obstacle_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("/fake_sensor", qos);
     // ensure obstacle lists are valids
     if (obstacle_x.size() != obstacle_y.size()) {
       RCLCPP_ERROR_STREAM(get_logger(),
@@ -136,16 +144,28 @@ private:
   double wheel_radius;
   double left_wheel_speed = 0.0;
   double right_wheel_speed = 0.0;
+  double input_noise;
+  double slip_fraction;
+  double basic_sensor_variance;
+  double max_range;
+  // initialize random number generators
+  unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
+  std::mt19937 generator = std::mt19937(seed);
+  std::normal_distribution<double> g_distribution = std::normal_distribution<double> (0.0, std::sqrt(input_noise));
+  std::normal_distribution<double> m_distribution = std::normal_distribution<double> (0.0, std::sqrt(basic_sensor_variance));
+  std::uniform_real_distribution<double> u_distribution = std::uniform_real_distribution<double> (-slip_fraction, slip_fraction);
   turtlelib::DiffDrive dd_robot;
   geometry_msgs::msg::PoseStamped gt_pose;
   rclcpp::Publisher<std_msgs::msg::UInt64>::SharedPtr publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::TimerBase::SharedPtr marker_timer_;
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reset_service_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
   rclcpp::Subscription<nuturtlebot_msgs::msg::WheelCommands>::SharedPtr wheel_subscription_;
   rclcpp::Publisher<nuturtlebot_msgs::msg::SensorData>::SharedPtr sensor_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr wall_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr obstacle_publisher_;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_obstacle_publisher_;
   nuturtlebot_msgs::msg::WheelCommands current_wheel_cmd;
 
 
@@ -157,12 +177,13 @@ private:
   {
     auto obs_vec = std::vector<visualization_msgs::msg::Marker>();
     for(std::size_t i = 0; i < obstacle_x.size(); i++) {
-      obs_vec.push_back(draw_cylinder(i + 4, obstacle_r, obstacle_x.at(i), obstacle_y.at(i)));
+      obs_vec.push_back(draw_cylinder(i + 4, obstacle_r, obstacle_x.at(i), obstacle_y.at(i), "nusim/world", std::vector<double> {1.0, 0.0, 0.0}, false, 0));
     }
     auto obs_marray = visualization_msgs::msg::MarkerArray();
     obs_marray.markers = obs_vec;
     obstacle_publisher_->publish(obs_marray);
   }
+
   /// \brief Publishes visualization markers for the arena walls
   ///
   /// Constructs four rectangular wall markers that bound the arena based on
@@ -223,10 +244,10 @@ private:
   /// \param x x position of the obstacle center in the world frame
   /// \param y y position of the obstacle center in the world frame
   /// \return A visualization_msgs::msg::Marker representing the obstacle
-  visualization_msgs::msg::Marker draw_cylinder(int m_id, double radius, double x, double y)
+  visualization_msgs::msg::Marker draw_cylinder(int m_id, double radius, double x, double y, std::string frame_id, std::vector<double> rgb, bool frame_lock, int marker_action)
   {
     auto c1 = visualization_msgs::msg::Marker();
-    c1.header.frame_id = "nusim/world";
+    c1.header.frame_id = frame_id;
     c1.header.stamp = get_clock()->now();
     c1.id = m_id;
     c1.ns = "red";
@@ -242,10 +263,12 @@ private:
     c1.pose.orientation.y = 0.0;
     c1.pose.orientation.z = 0.0;
     c1.pose.orientation.w = 1.0;
-    c1.color.r = 1.0;
-    c1.color.g = 0.0;
-    c1.color.b = 0.0;
+    c1.color.r = rgb.at(0);
+    c1.color.g = rgb.at(1);
+    c1.color.b = rgb.at(2);
     c1.color.a = 1.0;
+    c1.frame_locked = frame_lock;
+    c1.action = marker_action;
     return c1;
   }
   /// \brief Resets the simulator to its initial state
@@ -265,8 +288,8 @@ private:
   /// process wheel callbackj
   void wheel_callback(const nuturtlebot_msgs::msg::WheelCommands::SharedPtr msg)
   {
-    left_wheel_speed = (msg->left_velocity) / motor_conv;
-    right_wheel_speed = (msg->right_velocity) / motor_conv;
+    left_wheel_speed = (((msg->left_velocity) / motor_conv) + g_distribution(seed)) * (1 + u_distribution(seed));
+    right_wheel_speed = (((msg->right_velocity) / motor_conv) + g_distribution(seed)) * (1 + u_distribution(seed));
   }
 
   /// \brief Advances the simulation and publishes state, time, tf information
@@ -305,6 +328,22 @@ private:
     t.transform.rotation.z = gt_pose.pose.orientation.z;
     t.transform.rotation.w = gt_pose.pose.orientation.w;
     tf_broadcaster_->sendTransform(t);
+  }
+  // publish relative markers
+  void marker_timer_callback(){
+    auto obs_vec = std::vector<visualization_msgs::msg::Marker>();
+    for(std::size_t i = 0; i < obstacle_x.size(); i++) {
+      auto rel_x = obstacle_x.at(i) - gt_pose.pose.position.x + m_distribution(seed);
+      auto rel_y = obstacle_y.at(i) - gt_pose.pose.position.y + m_distribution(seed);
+      auto action = 0;
+      if (std::sqrt((rel_x * rel_x) + (rel_y) * (rel_y) > max_range)) {
+        action = 2;
+      }
+      obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, rel_x, rel_y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, true, action));
+    }
+    auto obs_marray = visualization_msgs::msg::MarkerArray();
+    obs_marray.markers = obs_vec;
+    marker_obstacle_publisher_->publish(obs_marray);
   }
 };
 /// \brief Entry point for the NuSimulator ROS2 node
