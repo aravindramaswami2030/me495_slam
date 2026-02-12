@@ -85,6 +85,7 @@ public:
     slip_fraction = declare_parameter("slip_fraction", 0.0);
     basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.0);
     max_range = declare_parameter("max_range", 0.0);
+    collision_radius = declare_parameter("collision_radius", 0.11);
     // setup true robot pose
     gt_pose.header.frame_id = "nusim/world";
     gt_pose.header.stamp = get_clock()->now();
@@ -148,6 +149,7 @@ private:
   double slip_fraction;
   double basic_sensor_variance;
   double max_range;
+  double collision_radius;
   // initialize random number generators
   unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
   std::mt19937 generator = std::mt19937(seed);
@@ -304,6 +306,7 @@ private:
     auto nphi_l = dd_robot.wheel_position().phi_l + left_wheel_speed * 1.0 / rate;
     auto nphi_r = dd_robot.wheel_position().phi_r + right_wheel_speed * 1.0 / rate;
     dd_robot.forward_kinematics(turtlelib::WheelPosition(nphi_l, nphi_r));
+    detect_collision();
     gt_pose.pose.position.x = dd_robot.robot_configuration().x;
     gt_pose.pose.position.y = dd_robot.robot_configuration().y;
     tf2::Quaternion q;
@@ -345,7 +348,28 @@ private:
     obs_marray.markers = obs_vec;
     marker_obstacle_publisher_->publish(obs_marray);
   }
+
+  void detect_collision(){
+    auto robot_start = turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y);
+      for(std::size_t i = 0; i < obstacle_x.size(); i++){
+        auto dx = dd_robot.robot_configuration().x - obstacle_x.at(i);
+        auto dy = dd_robot.robot_configuration().y - obstacle_y.at(i);
+        auto dist = std::sqrt((dx * dx) + (dy*dy));
+        if (dist - (obstacle_r + collision_radius) <= 0.0) {
+          // collision has occured
+          auto dir = turtlelib::Vector2D(dx, dy);
+          auto robot_end = robot_start + turtlelib::normalize(dir)*dist;
+          dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(robot_end.x, robot_end.y, dd_robot.robot_configuration().theta));
+          break;
+        }
+      } 
+  }
+
+  void simulate_lidar(){
+    
+  }
 };
+
 /// \brief Entry point for the NuSimulator ROS2 node
 int main(int argc, char * argv[])
 {
