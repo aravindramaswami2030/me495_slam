@@ -466,29 +466,31 @@ private:
             }
         }
         // check for hitting the wall if we didn't hit an obstacle
-        auto t_x_1 = 0.0;
-        auto t_x_2 = 0.0;
-        auto t_y_1 = 0.0;
-        auto t_y_2 = 0.0;
-        if (std::cos(robot_config.theta + curr_angle) < 1e-12) {
-          t_x_1 = std::numeric_limits<double>::infinity();
-          t_x_2 = std::numeric_limits<double>::infinity();
+        auto t_x = max_laser_range;
+        auto t_y = max_laser_range;
+        if (std::abs(std::cos(robot_config.theta + curr_angle)) < 1e-12) {
+          t_x = std::numeric_limits<double>::infinity();
         }
         else {
-          t_x_1 = (arena_x/2 - x1)/std::cos(robot_config.theta + curr_angle);
-          t_x_2 = (-arena_x/2 - x1)/std::cos(robot_config.theta + curr_angle);
+          if (std::cos(robot_config.theta + curr_angle) > 0){
+            t_x = (arena_x/2 - x1)/std::cos(robot_config.theta + curr_angle);
+          }
+          else{
+            t_x = (-arena_x/2 - x1)/std::cos(robot_config.theta + curr_angle);
+          }
         }
-        if (std::sin(robot_config.theta + curr_angle) < 1e-12){
-          t_y_1 = std::numeric_limits<double>::infinity();
-          t_y_2 = std::numeric_limits<double>::infinity();
+        if (std::abs(std::sin(robot_config.theta + curr_angle)) < 1e-12){
+          t_y = std::numeric_limits<double>::infinity();
         }
         else {
-          t_y_1 = (arena_y/2 - y1)/std::sin(robot_config.theta + curr_angle);
-          t_y_2 = (-arena_y/2 - y1)/std::sin(robot_config.theta + curr_angle);
+          if (std::sin(robot_config.theta + curr_angle) > 0){
+            t_y = (arena_y/2 - y1)/std::sin(robot_config.theta + curr_angle);
+          }
+          else { 
+            t_y = (-arena_y/2 - y1)/std::sin(robot_config.theta + curr_angle);
+          }
         }
-        auto t_x_max = std::max(t_x_1, t_x_2);
-        auto t_y_max = std::max(t_y_1, t_y_2);
-        auto temp_laser_distance = std::min(t_x_max, t_y_max);
+        auto temp_laser_distance = std::min(t_x, t_y);
         laser_distance = std::min(temp_laser_distance, laser_distance);
         scan_dists.push_back(laser_distance + l_distribution(generator));
         curr_angle += angle_increment;
