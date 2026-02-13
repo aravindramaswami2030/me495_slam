@@ -88,10 +88,10 @@ public:
     input_noise = declare_parameter("input_noise", 0.0);
     slip_fraction = declare_parameter("slip_fraction", 0.0);
     basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.0);
-    max_range = declare_parameter("max_range", 0.0);
+    max_range = declare_parameter("max_range", 3.5);
     collision_radius = declare_parameter("collision_radius", 0.11);
     min_laser_range = declare_parameter("laser_min_range", 0.120);
-    max_laser_range = declare_parameter("laser_max_range", 3.5);
+    max_laser_range = declare_parameter("laser_max_range", 8.5);
     angle_increment = declare_parameter("angle_increment", 0.0174533);
     laser_samples = declare_parameter("laser_samples", 360);
     laser_resolution = declare_parameter("laser_resolution", 1.0);
@@ -366,7 +366,7 @@ private:
       if (std::sqrt((rel_x * rel_x + rel_y * rel_y)) > max_range) {
         action = 2;
       }
-      obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, rel_x, rel_y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, true, action));
+      obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, rel_x, rel_y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, false, action));
     }
     auto obs_marray = visualization_msgs::msg::MarkerArray();
     obs_marray.markers = obs_vec;
