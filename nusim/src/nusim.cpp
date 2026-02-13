@@ -314,8 +314,8 @@ private:
   /// process wheel callbackj
   void wheel_callback(const nuturtlebot_msgs::msg::WheelCommands::SharedPtr msg)
   {
-    left_wheel_speed = (((msg->left_velocity) / motor_conv) + g_distribution(seed)) * (1 + u_distribution(seed));
-    right_wheel_speed = (((msg->right_velocity) / motor_conv) + g_distribution(seed)) * (1 + u_distribution(seed));
+    left_wheel_speed = (((msg->left_velocity) / motor_conv) + g_distribution(generator)) * (1 + u_distribution(generator));
+    right_wheel_speed = (((msg->right_velocity) / motor_conv) + g_distribution(generator)) * (1 + u_distribution(generator));
   }
 
   /// \brief Advances the simulation and publishes state, time, tf information
@@ -360,8 +360,8 @@ private:
   void marker_timer_callback(){
     auto obs_vec = std::vector<visualization_msgs::msg::Marker>();
     for(std::size_t i = 0; i < obstacle_x.size(); i++) {
-      auto rel_x = obstacle_x.at(i) - gt_pose.pose.position.x + m_distribution(seed);
-      auto rel_y = obstacle_y.at(i) - gt_pose.pose.position.y + m_distribution(seed);
+      auto rel_x = obstacle_x.at(i) - gt_pose.pose.position.x + m_distribution(generator);
+      auto rel_y = obstacle_y.at(i) - gt_pose.pose.position.y + m_distribution(generator);
       auto action = 0;
       if (std::sqrt((rel_x * rel_x + rel_y * rel_y)) > max_range) {
         action = 2;
@@ -400,7 +400,7 @@ private:
     try {
         transform = tf_buffer_->lookupTransform(
             "nusim/world",       
-            "red/base_laser",
+            "red/base_scan",
             tf2::TimePointZero 
         );
     }
@@ -413,10 +413,9 @@ private:
     for (int i = 0; i < laser_samples; i++){
         auto x2 = x1 + max_laser_range*std::cos(robot_config.theta + curr_angle);
         auto y2 = y1 + max_laser_range*std::sin(robot_config.theta + curr_angle);
-        auto hit_obs = false;
         auto laser_distance = 2.0*max_laser_range; // value larger than maximum range
         // check for intersection with obstacles
-        for (int j = 0; j < obstacle_x.size(); j++){
+        for (std::size_t j = 0; j < obstacle_x.size(); j++){
             auto x_c = obstacle_x.at(j);
             auto y_c = obstacle_y.at(j);
             // shift everything so circle is at the center
@@ -440,7 +439,6 @@ private:
               auto y_i = -D*dx/(dr*dr) + y_c;
               // ensure intersection is in front of the robot
               if ((x_i - x1)*std::cos(robot_config.theta + curr_angle) + (y_i - y1)*std::sin(robot_config.theta + curr_angle) > 0){
-                hit_obs = true;
                 auto temp_laser_dist = std::sqrt((x_i - x1)*(x_i - x1) + (y_i - y1)*(y_i - y1));
                 laser_distance = std::min(temp_laser_dist, laser_distance);
               }
@@ -463,7 +461,6 @@ private:
               // ensure intersection is in front of the lidar
               if ((x_i1 - x1)*std::cos(robot_config.theta + curr_angle) + (y_i1 - y1)*std::sin(robot_config.theta + curr_angle) > 0
                   && (x_i2 - x1)*std::cos(robot_config.theta + curr_angle) + (y_i2 - y1)*std::sin(robot_config.theta + curr_angle) > 0){
-                hit_obs = true;
                 laser_distance = std::min(temp_laser_dist, laser_distance);
               }
             }
@@ -493,12 +490,12 @@ private:
         auto t_y_max = std::max(t_y_1, t_y_2);
         auto temp_laser_distance = std::min(t_x_max, t_y_max);
         laser_distance = std::min(temp_laser_distance, laser_distance);
-        scan_dists.push_back(laser_distance + l_distribution(seed));
+        scan_dists.push_back(laser_distance + l_distribution(generator));
         curr_angle += angle_increment;
     }
     // publish lidar scan message
     auto lidar_msg = sensor_msgs::msg::LaserScan();
-    lidar_msg.header.frame_id = "red/base_laser";
+    lidar_msg.header.frame_id = "red/base_scan";
     lidar_msg.header.stamp = get_clock() -> now();
     lidar_msg.angle_min = 0.0;
     lidar_msg.angle_max = 2.0*std::numbers::pi;
