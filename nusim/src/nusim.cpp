@@ -38,6 +38,7 @@
 #include <stdexcept>
 #include <random>
 #include <cmath>
+#include <numbers>
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
 #include "std_msgs/msg/u_int64.hpp"
@@ -46,6 +47,8 @@
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "tf2_ros/transform_broadcaster.hpp"
+#include "tf2_ros/buffer.hpp"
+#include "tf2_ros/transform_listener.hpp"
 #include "tf2/LinearMath/Quaternion.hpp"
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 #include "visualization_msgs/msg/marker.hpp"
@@ -53,6 +56,7 @@
 #include "nuturtlebot_msgs/msg/wheel_commands.hpp"
 #include "nuturtlebot_msgs/msg/sensor_data.hpp"
 #include "turtlelib/diff_drive.hpp"
+#include "sensor_msgs/msg/laser_scan.hpp"
 
 using namespace std::chrono_literals;
 
@@ -86,6 +90,13 @@ public:
     basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.0);
     max_range = declare_parameter("max_range", 0.0);
     collision_radius = declare_parameter("collision_radius", 0.11);
+    min_laser_range = declare_parameter("laser_min_range", 0.120);
+    max_laser_range = declare_parameter("laser_max_range", 3.5);
+    angle_increment = declare_parameter("angle_increment", 0.0174533);
+    laser_samples = declare_parameter("laser_samples", 360);
+    laser_resolution = declare_parameter("laser_resolution", 1.0);
+    noise_level = declare_parameter("laser_noise", 0.15);
+
     // setup true robot pose
     gt_pose.header.frame_id = "nusim/world";
     gt_pose.header.stamp = get_clock()->now();
@@ -97,12 +108,15 @@ public:
     gt_pose.pose.orientation = tf2::toMsg(q);
     // timer, publisher, reset service
     publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
+    laser_publisher_ = create_publisher<sensor_msgs::msg::LaserScan>("lidar", 10);
     timer_ = create_timer(1.0s / rate, std::bind(&NuSimulator::timer_callback, this));
     marker_timer_ = create_timer(1.0s / 5, std::bind(&NuSimulator::marker_timer_callback, this));
     reset_service_ = create_service<std_srvs::srv::Empty>("~/reset",
         std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,
       std::placeholders::_2));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+    tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+    tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
     wheel_subscription_ = create_subscription<nuturtlebot_msgs::msg::WheelCommands>("red/wheel_cmd",
       10, std::bind(&NuSimulator::wheel_callback, this, std::placeholders::_1));
     sensor_publisher_ = create_publisher<nuturtlebot_msgs::msg::SensorData>("red/sensor_data", 10);
@@ -150,19 +164,29 @@ private:
   double basic_sensor_variance;
   double max_range;
   double collision_radius;
+  double min_laser_range;
+  double max_laser_range;
+  double angle_increment;
+  double laser_samples;
+  double laser_resolution;
+  double noise_level;
   // initialize random number generators
   unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
   std::mt19937 generator = std::mt19937(seed);
   std::normal_distribution<double> g_distribution = std::normal_distribution<double> (0.0, std::sqrt(input_noise));
   std::normal_distribution<double> m_distribution = std::normal_distribution<double> (0.0, std::sqrt(basic_sensor_variance));
   std::uniform_real_distribution<double> u_distribution = std::uniform_real_distribution<double> (-slip_fraction, slip_fraction);
+  std::normal_distribution<double> l_distribution = std::normal_distribution<double> (0.0, std::sqrt(noise_level));
   turtlelib::DiffDrive dd_robot;
   geometry_msgs::msg::PoseStamped gt_pose;
   rclcpp::Publisher<std_msgs::msg::UInt64>::SharedPtr publisher_;
+  rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr laser_publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
   rclcpp::TimerBase::SharedPtr marker_timer_;
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reset_service_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
   rclcpp::Subscription<nuturtlebot_msgs::msg::WheelCommands>::SharedPtr wheel_subscription_;
   rclcpp::Publisher<nuturtlebot_msgs::msg::SensorData>::SharedPtr sensor_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr wall_publisher_;
@@ -339,7 +363,7 @@ private:
       auto rel_x = obstacle_x.at(i) - gt_pose.pose.position.x + m_distribution(seed);
       auto rel_y = obstacle_y.at(i) - gt_pose.pose.position.y + m_distribution(seed);
       auto action = 0;
-      if (std::sqrt((rel_x * rel_x) + (rel_y) * (rel_y) > max_range)) {
+      if (std::sqrt((rel_x * rel_x + rel_y * rel_y)) > max_range) {
         action = 2;
       }
       obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, rel_x, rel_y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, true, action));
@@ -347,6 +371,8 @@ private:
     auto obs_marray = visualization_msgs::msg::MarkerArray();
     obs_marray.markers = obs_vec;
     marker_obstacle_publisher_->publish(obs_marray);
+    // scan lidar
+    simulate_lidar();
   }
 
   void detect_collision(){
@@ -358,16 +384,134 @@ private:
         if (dist - (obstacle_r + collision_radius) <= 0.0) {
           // collision has occured
           auto dir = turtlelib::Vector2D(dx, dy);
-          auto robot_end = robot_start + turtlelib::normalize(dir)*dist;
+          auto robot_end = robot_start + turtlelib::normalize(dir)*(obstacle_r + collision_radius - dist);
           dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(robot_end.x, robot_end.y, dd_robot.robot_configuration().theta));
           break;
         }
       } 
   }
-
+  // simulate one lidar scan
   void simulate_lidar(){
-    
+    auto scan_dists = std::vector<float>();
+    auto curr_angle = 0.0;
+    auto robot_config = dd_robot.robot_configuration();
+    // get the lidar position (not the same as the robot position)
+    auto transform = geometry_msgs::msg::TransformStamped();
+    try {
+        transform = tf_buffer_->lookupTransform(
+            "nusim/world",       
+            "red/base_laser",
+            tf2::TimePointZero 
+        );
+    }
+    catch (tf2::TransformException & ex) {
+        RCLCPP_WARN(this->get_logger(), "Transform failed: %s", ex.what());
+        return;
+    }
+    auto x1 = transform.transform.translation.x;
+    auto y1 = transform.transform.translation.y;
+    for (int i = 0; i < laser_samples; i++){
+        auto x2 = x1 + max_laser_range*std::cos(robot_config.theta + curr_angle);
+        auto y2 = y1 + max_laser_range*std::sin(robot_config.theta + curr_angle);
+        auto hit_obs = false;
+        auto laser_distance = 2.0*max_laser_range; // value larger than maximum range
+        // check for intersection with obstacles
+        for (int j = 0; j < obstacle_x.size(); j++){
+            auto x_c = obstacle_x.at(j);
+            auto y_c = obstacle_y.at(j);
+            // shift everything so circle is at the center
+            auto x1s = x1 - x_c;
+            auto y1s = y1 - y_c;
+            auto x2s = x2 - x_c;
+            auto y2s = y2 - y_c;
+            // check for intersection 
+            auto dx = x2s - x1s;
+            auto dy = y2s - y1s;
+            auto dr = std::sqrt(dx*dx + dy*dy);
+            auto D = x1s*y2s - x2s*y1s;
+            auto delta = std::pow(obstacle_r*dr, 2) - D*D;
+            // no intersection
+            if (delta < 0){
+              continue;
+            } 
+            // single intersection
+            else if (delta == 0){
+              auto x_i = D*dy/(dr*dr) + x_c;
+              auto y_i = -D*dx/(dr*dr) + y_c;
+              // ensure intersection is in front of the robot
+              if ((x_i - x1)*std::cos(robot_config.theta + curr_angle) + (y_i - y1)*std::sin(robot_config.theta + curr_angle) > 0){
+                hit_obs = true;
+                auto temp_laser_dist = std::sqrt((x_i - x1)*(x_i - x1) + (y_i - y1)*(y_i - y1));
+                laser_distance = std::min(temp_laser_dist, laser_distance);
+              }
+            }
+            // double intersection
+            else {
+              auto sgn = 1;
+              if (dy < 0 ){
+                sgn = -1;
+              }
+              // 1st intersection
+              auto x_i1 = (D*dy + sgn*dx*std::sqrt(delta))/(dr*dr) + x_c;
+              auto y_i1 = (-D*dx + std::abs(dy)*std::sqrt(delta))/(dr*dr) + y_c;
+              auto laser_dist1 = std::sqrt((x_i1 - x1)*(x_i1 - x1) + (y_i1 - y1)*(y_i1 - y1));
+              // 2nd intersection
+              auto x_i2 = (D*dy - sgn*dx*std::sqrt(delta))/(dr*dr) + x_c;
+              auto y_i2 = (-D*dx - std::abs(dy)*std::sqrt(delta))/(dr*dr) + y_c;
+              auto laser_dist2 = std::sqrt((x_i2 - x1)*(x_i2 - x1) + (y_i2 - y1)*(y_i2 - y1));
+              auto temp_laser_dist = std::min(laser_dist1, laser_dist2);
+              // ensure intersection is in front of the lidar
+              if ((x_i1 - x1)*std::cos(robot_config.theta + curr_angle) + (y_i1 - y1)*std::sin(robot_config.theta + curr_angle) > 0
+                  && (x_i2 - x1)*std::cos(robot_config.theta + curr_angle) + (y_i2 - y1)*std::sin(robot_config.theta + curr_angle) > 0){
+                hit_obs = true;
+                laser_distance = std::min(temp_laser_dist, laser_distance);
+              }
+            }
+        }
+        // check for hitting the wall if we didn't hit an obstacle
+        auto t_x_1 = 0.0;
+        auto t_x_2 = 0.0;
+        auto t_y_1 = 0.0;
+        auto t_y_2 = 0.0;
+        if (std::cos(robot_config.theta + curr_angle) < 1e-12) {
+          t_x_1 = std::numeric_limits<double>::infinity();
+          t_x_2 = std::numeric_limits<double>::infinity();
+        }
+        else {
+          t_x_1 = (arena_x/2 - x1)/std::cos(robot_config.theta + curr_angle);
+          t_x_2 = (-arena_x/2 - x1)/std::cos(robot_config.theta + curr_angle);
+        }
+        if (std::sin(robot_config.theta + curr_angle) < 1e-12){
+          t_y_1 = std::numeric_limits<double>::infinity();
+          t_y_2 = std::numeric_limits<double>::infinity();
+        }
+        else {
+          t_y_1 = (arena_y/2 - y1)/std::sin(robot_config.theta + curr_angle);
+          t_y_2 = (-arena_y/2 - y1)/std::sin(robot_config.theta + curr_angle);
+        }
+        auto t_x_max = std::max(t_x_1, t_x_2);
+        auto t_y_max = std::max(t_y_1, t_y_2);
+        auto temp_laser_distance = std::min(t_x_max, t_y_max);
+        laser_distance = std::min(temp_laser_distance, laser_distance);
+        scan_dists.push_back(laser_distance + l_distribution(seed));
+        curr_angle += angle_increment;
+    }
+    // publish lidar scan message
+    auto lidar_msg = sensor_msgs::msg::LaserScan();
+    lidar_msg.header.frame_id = "red/base_laser";
+    lidar_msg.header.stamp = get_clock() -> now();
+    lidar_msg.angle_min = 0.0;
+    lidar_msg.angle_max = 2.0*std::numbers::pi;
+    lidar_msg.time_increment = 0.0; 
+    lidar_msg.scan_time = 0.2; // 5hz
+    lidar_msg.range_max = max_laser_range;
+    lidar_msg.range_min = min_laser_range;
+    lidar_msg.ranges = scan_dists;
+    lidar_msg.angle_increment = angle_increment;
+    laser_publisher_ -> publish(lidar_msg);
   }
+
+  
 };
 
 /// \brief Entry point for the NuSimulator ROS2 node

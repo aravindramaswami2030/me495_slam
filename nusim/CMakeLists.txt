@@ -21,6 +21,7 @@ find_package(tf2_geometry_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(nuturtlebot_msgs REQUIRED)
 find_package(turtlelib REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 add_executable(nusim src/nusim.cpp)
 target_link_libraries(nusim PUBLIC
@@ -35,6 +36,7 @@ target_link_libraries(nusim PUBLIC
   ${geometry_msgs_TARGETS}
   ${visualization_msgs_TARGETS}
   ${nuturtlebot_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
 )
 
 # Install folders.
