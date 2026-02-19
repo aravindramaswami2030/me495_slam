@@ -46,6 +46,7 @@
 #include "std_srvs/srv/empty.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
+#include "nav_msgs/msg/path.hpp"
 #include "tf2_ros/transform_broadcaster.hpp"
 #include "tf2_ros/buffer.hpp"
 #include "tf2_ros/transform_listener.hpp"
@@ -130,6 +131,7 @@ public:
     obstacle_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("~/real_obstacles",
       qos);
     marker_obstacle_publisher_ = create_publisher<visualization_msgs::msg::MarkerArray>("/fake_sensor", qos);
+    robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>("/true_path", 10);
     // ensure obstacle lists are valids
     if (obstacle_x.size() != obstacle_y.size()) {
       RCLCPP_ERROR_STREAM(get_logger(),
@@ -192,7 +194,9 @@ private:
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr wall_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr obstacle_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_obstacle_publisher_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr robot_path_publisher_;
   nuturtlebot_msgs::msg::WheelCommands current_wheel_cmd;
+  std::vector<geometry_msgs::msg::PoseStamped> robot_path;
 
 
   /// \brief Publishes visualization markers for all obstacles in the arena
@@ -337,6 +341,7 @@ private:
     q.setRPY(0, 0, dd_robot.robot_configuration().theta);
     gt_pose.pose.orientation = tf2::toMsg(q);
     gt_pose.header.stamp = get_clock()->now();
+    gt_pose.header.frame_id = "nusim/world";
     auto sens_msg = nuturtlebot_msgs::msg::SensorData();
     sens_msg.stamp = gt_pose.header.stamp;
     sens_msg.left_encoder = dd_robot.wheel_position().phi_l * encoder_conv;
@@ -355,6 +360,13 @@ private:
     t.transform.rotation.z = gt_pose.pose.orientation.z;
     t.transform.rotation.w = gt_pose.pose.orientation.w;
     tf_broadcaster_->sendTransform(t);
+    // publish path message
+    robot_path.push_back(gt_pose);
+    auto robot_path_msg = nav_msgs::msg::Path();
+    robot_path_msg.header.frame_id = "nusim/world";
+    robot_path_msg.header.stamp = get_clock() -> now();
+    robot_path_msg.poses = robot_path;
+    robot_path_publisher_ -> publish(robot_path_msg);
   }
   // publish relative markers
   void marker_timer_callback(){
