@@ -358,21 +358,33 @@ private:
   }
   // publish relative markers
   void marker_timer_callback(){
+    // scan lidar
+    simulate_lidar();
+    // pulish relative markers
     auto obs_vec = std::vector<visualization_msgs::msg::Marker>();
     for(std::size_t i = 0; i < obstacle_x.size(); i++) {
-      auto rel_x = obstacle_x.at(i) - gt_pose.pose.position.x + m_distribution(generator);
-      auto rel_y = obstacle_y.at(i) - gt_pose.pose.position.y + m_distribution(generator);
-      auto action = 0;
-      if (std::sqrt((rel_x * rel_x + rel_y * rel_y)) > max_range) {
-        action = 2;
+      try {
+        auto input_pose = geometry_msgs::msg::PointStamped();
+        input_pose.header.frame_id = "nusim/world";
+        input_pose.header.stamp = rclcpp::Time(0);
+        input_pose.point.x = obstacle_x.at(i);
+        input_pose.point.y = obstacle_y.at(i);
+        auto output_pose = tf_buffer_->transform(input_pose, "red/base_footprint");
+        auto rel_x = output_pose.point.x + m_distribution(generator);
+        auto rel_y = output_pose.point.y + m_distribution(generator);
+        auto action = 0;
+        if (std::sqrt((rel_x * rel_x + rel_y * rel_y)) > max_range) {
+          action = 2;
+        }
+        obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, output_pose.point.x, output_pose.point.y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, false, action));
       }
-      obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, rel_x, rel_y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, false, action));
+      catch (tf2::TransformException & ex){
+          return;
+      }
     }
     auto obs_marray = visualization_msgs::msg::MarkerArray();
     obs_marray.markers = obs_vec;
     marker_obstacle_publisher_->publish(obs_marray);
-    // scan lidar
-    simulate_lidar();
   }
 
   void detect_collision(){
