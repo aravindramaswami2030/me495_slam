@@ -28,6 +28,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "nav_msgs/msg/odometry.hpp"
+#include "nav_msgs/msg/path.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "tf2_ros/transform_broadcaster.hpp"
 #include "tf2/LinearMath/Quaternion.hpp"
@@ -69,6 +70,9 @@ public:
     odom_data = nav_msgs::msg::Odometry();
     odom_data.header.frame_id = odom_id;
     odom_data.child_frame_id = body_id;
+    odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>("/odom_path", 10);
+    odom_robot_path_msg = nav_msgs::msg::Path();
+    odom_robot_path_msg.header.frame_id = odom_id;
     // setup services
     init_pose_srv_ = create_service<nuturtle_control::srv::InitialPose>("initial_pose",
       std::bind(&Odometry::initial_pose_callback, this, std::placeholders::_1,
@@ -85,9 +89,12 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_states_subscriber_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_publisher_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr odom_robot_path_publisher_;
   nav_msgs::msg::Odometry odom_data;
   turtlelib::DiffDrive dd_robot;
+  nav_msgs::msg::Path odom_robot_path_msg;
   rclcpp::Service<nuturtle_control::srv::InitialPose>::SharedPtr init_pose_srv_;
+  std::vector<geometry_msgs::msg::PoseStamped> odom_robot_path;
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
@@ -118,6 +125,17 @@ private:
     t.transform.rotation.z = q.z();
     t.transform.rotation.w = q.w();
     tf_broadcaster_->sendTransform(t);
+    // publish odometry robot path
+    geometry_msgs::msg::PoseStamped odom_pose;
+    odom_pose.header.stamp = msg->header.stamp;
+    odom_pose.header.frame_id = odom_id;
+    odom_pose.pose.position.x = odom_data.pose.pose.position.x;
+    odom_pose.pose.position.y = odom_data.pose.pose.position.y;
+    odom_pose.pose.orientation = odom_data.pose.pose.orientation;
+    odom_robot_path.push_back(odom_pose);
+    odom_robot_path_msg.poses = odom_robot_path;
+    odom_robot_path_msg.header.stamp = msg->header.stamp;
+    odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
   }
 
   void initial_pose_callback(
