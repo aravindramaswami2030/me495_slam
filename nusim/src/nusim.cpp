@@ -89,7 +89,7 @@ public:
     input_noise = declare_parameter("input_noise", 0.0);
     slip_fraction = declare_parameter("slip_fraction", 0.0);
     basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.0);
-    max_range = declare_parameter("max_range", 3.5);
+    max_range = declare_parameter("max_range", 0.5);
     collision_radius = declare_parameter("collision_radius", 0.11);
     min_laser_range = declare_parameter("laser_min_range", 0.120);
     max_laser_range = declare_parameter("laser_max_range", 8.5);
