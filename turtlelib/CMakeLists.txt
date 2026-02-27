@@ -15,6 +15,7 @@ endif()
 
 # Find dependencies.
 find_package(Doxygen)
+find_package(Armadillo)
 
 # Building documentation should be optional.
 # To build documentation pass -DBUILD_DOCS=ON when generating the build system
@@ -61,7 +62,7 @@ endif()
 # you don't need or want to.
 # name is the name of the library without the extension or lib prefix
 # name creates a cmake "target" (in this case the target is called "libname"
-add_library(turtlelib src/geometry2d.cpp src/se2d.cpp src/svg.cpp src/diff_drive.cpp)
+add_library(turtlelib src/geometry2d.cpp src/se2d.cpp src/svg.cpp src/diff_drive.cpp src/ekf.cpp)
 
 # Use target_include_directories so that #include"mylibrary/header.hpp" works
 # The use of the <BUILD_INTERFACE> and <INSTALL_INTERFACE> is because when
@@ -101,6 +102,8 @@ add_executable(frame_main src/frame_main.cpp)
 
 target_link_libraries(converter turtlelib)
 target_link_libraries(frame_main turtlelib)
+
+target_link_libraries(turtlelib Armadillo::Armadillo)
 
 # install converter, frame_main
 install(TARGETS converter RUNTIME DESTINATION bin)

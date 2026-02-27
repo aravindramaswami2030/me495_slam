@@ -13,10 +13,21 @@ find_package(ament_cmake REQUIRED)
 find_package(Armadillo)
 
 
-add_executable(ekf src/ekf.cpp)
+add_executable(ekf_slam src/ekf_slam.cpp)
 target_link_libraries(ekf PUBLIC
   Armadillo::Armadillo
 )
+
+# Install folders.
+install(DIRECTORY
+  launch
+  config
+  DESTINATION share/${PROJECT_NAME}/
+)
+
+install(TARGETS
+  ekf_slam
+  DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
