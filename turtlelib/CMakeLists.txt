@@ -15,7 +15,7 @@ endif()
 
 # Find dependencies.
 find_package(Doxygen)
-find_package(Armadillo)
+find_package(Armadillo REQUIRED)
 
 # Building documentation should be optional.
 # To build documentation pass -DBUILD_DOCS=ON when generating the build system
@@ -103,7 +103,9 @@ add_executable(frame_main src/frame_main.cpp)
 target_link_libraries(converter turtlelib)
 target_link_libraries(frame_main turtlelib)
 
-target_link_libraries(turtlelib Armadillo::Armadillo)
+# install Armadillo for matrix library
+target_link_libraries(turtlelib PUBLIC ${Armadillo_LIBRARIES})
+target_include_directories(turtlelib PUBLIC ${Armadillo_INCLUDE_DIRS})
 
 # install converter, frame_main
 install(TARGETS converter RUNTIME DESTINATION bin)

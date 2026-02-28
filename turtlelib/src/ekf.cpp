@@ -7,8 +7,15 @@
 
 namespace turtlelib {
 
-    EKFSLAM::EKFSLAM(const arma::vec & x_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init, int num_landmarks) {
+    EKFSLAM::EKFSLAM(const arma::vec & x_init, const arma::Mat<double> & sigma_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init, int num_landmarks) {
         N = num_landmarks;
+        x = x_init;
+        sigma = sigma_init;
+        Q = Q_init;
+        R = R_init;
+        A_rhs = arma::mat (2*N + 3, 2*N + 3, arma::fill::zeros);
+        I = arma::mat (2*N + 3, 2*N + 3, arma::fill::eye);
+        H = arma::mat (2, 2*N + 3, arma::fill::zeros);
     };
 
     void EKFSLAM::predict(const turtlelib::Twist2D & twist) {
@@ -17,23 +24,41 @@ namespace turtlelib {
         sigma = A * sigma * arma::trans(A) + Q;
     };
 
-    void EKFSLAM::update (double range, double bearing, int j) {
-        
-    };
-
-    void EKFSLAM::iterate(const turtlelib::Twist2D & twist, double range, double bearing, int j) {
-
+    void EKFSLAM::update (double range, double bearing, int landmark_id) {
+        // this is based on slam.pdf eq 23 - 28
+        // check for new landmark
+        auto j = find_landmark(landmark_id);
+        // found a new landmark, must initialize it into the state vector
+        if (j == -1) {
+            initialize_landmark(landmark_id, range, bearing);
+        }
+        // find index of landmark (starting from 1), so 1st landmark, 2nd,  ... 
+        j = find_landmark(landmark_id);
+        // update H 
+        H_j(j);
+        // compute theoretical measurement to this landmark
+        auto z_th = h(j);
+        // compute kalman gain 
+        arma::Mat<double> K = sigma * arma::trans(H) * arma::inv(H * sigma * arma::trans(H) + R);
+        // compute state update by comparing actual and theoretical landmark measurements
+        auto z_meas = arma::vec{range, bearing};
+        arma::vec inn = z_meas - z_th;
+        inn(1) = turtlelib::normalize_angle(inn(1));
+        x = x + K*(inn);
+        // update covariance
+        sigma = (I - K * H) * sigma;
     };
 
     arma::Mat<double> EKFSLAM::A_t (const turtlelib::Twist2D & twist) {
         // slam.pdf eq 9 - 10
+        A_rhs.zeros();
         if (std::abs(twist.omega) <= 1e-7){
-            A_rhs(0,1) = -twist.x*std::sin(x(0));
-            A_rhs(0,2) = twist.x*std::cos(x(1));
+            A_rhs(1,0) = -twist.x*std::sin(x(0));
+            A_rhs(2,0) = twist.x*std::cos(x(0));
         }
         else {
-            A_rhs(0,1) = (-twist.x/twist.omega) * std::cos(x(0)) + (twist.x/twist.omega) * std::cos(x(0) + twist.omega);
-            A_rhs(0,2) = (-twist.x/twist.omega) * std::sin(x(0)) + (twist.x/twist.omega) * std::sin(x(0) + twist.omega);
+            A_rhs(1,0) = (-twist.x/twist.omega) * std::cos(x(0)) + (twist.x/twist.omega) * std::cos(x(0) + twist.omega);
+            A_rhs(2,0) = (-twist.x/twist.omega) * std::sin(x(0)) + (twist.x/twist.omega) * std::sin(x(0) + twist.omega);
         }
         return I + A_rhs;
     };
@@ -72,7 +97,7 @@ namespace turtlelib {
     }
 
     void EKFSLAM::g(const turtlelib::Twist2D & twist) {
-        auto dx = arma::vec {2.0*N + 3};
+        arma::vec dx = arma::zeros<arma::vec>(2*N + 3);
         // slam.pdf eq 4 - 7
         // zero rotational velocity 
         if (std::abs(twist.omega) <= 1e-7) {
@@ -85,8 +110,8 @@ namespace turtlelib {
             dx(1) = (-twist.x/twist.omega) * std::sin(x(0)) + (twist.x/twist.omega) * std::sin(x(0) + twist.omega);
             dx(2) = (twist.x/twist.omega) * std::cos(x(0)) - (twist.x/twist.omega) * std::cos(x(0) + twist.omega);
         }
-        this -> x =  this -> x + dx;
-        turtlelib::normalize_angle(x(0));
+        x =  x + dx;
+        x(0) = turtlelib::normalize_angle(x(0));
     };
 
 
@@ -103,5 +128,22 @@ namespace turtlelib {
         return z_rb;
     };
 
+    int EKFSLAM::find_landmark(int landmark_id) const {
+        for (unsigned int i = 0; i < landmark_ids.size(); i++) {
+            if (landmark_ids.at(i) == landmark_id) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    void EKFSLAM::initialize_landmark(int landmark_id, double range, double bearing) {
+        auto mx = x(1) + range * std::cos(bearing + x(0));
+        auto my = x(2) + range * std::sin(bearing + x(0));
+        landmark_ids.push_back(landmark_id);
+        x(new_landmark_index) = mx;
+        x(new_landmark_index + 1) = my;
+        new_landmark_index += 2;
+    }
 
 }

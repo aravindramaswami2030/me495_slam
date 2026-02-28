@@ -10,12 +10,30 @@ find_package(ament_cmake REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
-find_package(Armadillo)
-
+find_package(Armadillo REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(turtlelib REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(nuturtle_control REQUIRED)
 
 add_executable(ekf_slam src/ekf_slam.cpp)
-target_link_libraries(ekf PUBLIC
-  Armadillo::Armadillo
+target_link_libraries(ekf_slam PUBLIC
+  rclcpp::rclcpp
+  turtlelib::turtlelib
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${geometry_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  ${Armadillo_LIBRARIES}
+  ${Armadillo_INCLUDE_DIRS}
+  ${nuturtle_control_TARGETS}
 )
 
 # Install folders.

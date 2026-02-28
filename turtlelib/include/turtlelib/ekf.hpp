@@ -11,31 +11,31 @@ namespace turtlelib {
     class EKFSLAM {
 
         public:
-            EKFSLAM(const arma::vec & x_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init, int num_landmarks);
+            EKFSLAM(const arma::vec & x_init, const arma::Mat<double> & sigma_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init, int num_landmarks);
 
             void predict (const turtlelib::Twist2D & twist);
 
-            void update (double range, double bearing, int j);
-
-            void iterate(const turtlelib::Twist2D & twist, double range, double bearing, int j);
+            void update (double range, double bearing, int landmark_id);
         
         private:
 
             int N;
+
+            int new_landmark_index = 3;
             
             arma::vec x;
             
             arma::Mat<double> sigma;
 
-            const arma::Mat<double> Q;
+            arma::Mat<double> Q;
 
-            const arma::Mat<double> R;
+            arma::Mat<double> R;
 
-            arma::Mat<double> A_rhs = arma::mat {2.0*N + 3, 2.0*N + 3, arma::fill::zeros};
+            arma::Mat<double> A_rhs;
 
-            arma::Mat<double> I = arma::mat {2.0*N + 3, 2.0*N + 3, arma::fill::eye};
+            arma::Mat<double> I;
 
-            arma::Mat<double> H = arma::mat {2.0, 2.0*N + 3, arma::fill::zeros};
+            arma::Mat<double> H;
 
             std::vector<int> landmark_ids;
 
@@ -49,6 +49,10 @@ namespace turtlelib {
 
             arma::vec h(int j) const;
 
+            void initialize_landmark(int landmark_id, double range, double bearing);
+
+            int find_landmark(int j) const;
+    
     };
 }
 
