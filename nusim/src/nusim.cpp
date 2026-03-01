@@ -115,33 +115,8 @@ public:
     laser_samples = declare_parameter("laser_samples", 360);
     laser_resolution = declare_parameter("laser_resolution", 1.0);
     noise_level = declare_parameter("laser_noise", 0.15);
+    draw_only = declare_parameter("draw_only", false);
 
-    // setup true robot pose
-    gt_pose.header.frame_id = "nusim/world";
-    gt_pose.header.stamp = get_clock()->now();
-    gt_pose.pose.position.x = x0;
-    gt_pose.pose.position.y = y0;
-    gt_pose.pose.position.z = 0;
-    tf2::Quaternion q;
-    q.setRPY(0, 0, theta0);
-    gt_pose.pose.orientation = tf2::toMsg(q);
-    // timer, publisher, reset service
-    publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
-    laser_publisher_ = create_publisher<sensor_msgs::msg::LaserScan>("lidar", 10);
-    timer_ = create_timer(1.0s / rate, std::bind(&NuSimulator::timer_callback, this));
-    marker_timer_ = create_timer(1.0s / 5, std::bind(&NuSimulator::marker_timer_callback, this));
-    reset_service_ = create_service<std_srvs::srv::Empty>("~/reset",
-        std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,
-      std::placeholders::_2));
-    tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
-    tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
-    tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
-    wheel_subscription_ = create_subscription<nuturtlebot_msgs::msg::WheelCommands>("red/wheel_cmd",
-      10, std::bind(&NuSimulator::wheel_callback, this, std::placeholders::_1));
-    sensor_publisher_ = create_publisher<nuturtlebot_msgs::msg::SensorData>("red/sensor_data", 10);
-    dd_robot = turtlelib::DiffDrive(track_width, wheel_radius, turtlelib::WheelPosition(),
-      turtlelib::RobotConfiguration(0.0, 0.0, 0.0));
-    odom_wheel_pos = turtlelib::WheelPosition();
     // set QoS profile to transient local
     rclcpp::QoS qos(rclcpp::KeepLast(1));
     qos.transient_local();
@@ -161,12 +136,39 @@ public:
     draw_walls();
     // publish obstacles
     draw_obstacles();
-
-    //setup generators
-    g_distribution = std::normal_distribution<double> (0.0, std::sqrt(input_noise));
-    m_distribution = std::normal_distribution<double> (0.0, std::sqrt(basic_sensor_variance));
-    u_distribution = std::uniform_real_distribution<double> (-slip_fraction, slip_fraction);
-    l_distribution = std::normal_distribution<double> (0.0, std::sqrt(noise_level));
+    if (!draw_only){
+      // setup true robot pose
+      gt_pose.header.frame_id = "nusim/world";
+      gt_pose.header.stamp = get_clock()->now();
+      gt_pose.pose.position.x = x0;
+      gt_pose.pose.position.y = y0;
+      gt_pose.pose.position.z = 0;
+      tf2::Quaternion q;
+      q.setRPY(0, 0, theta0);
+      gt_pose.pose.orientation = tf2::toMsg(q);
+      // timer, publisher, reset service
+      publisher_ = create_publisher<std_msgs::msg::UInt64>("~/timestep", 10);
+      laser_publisher_ = create_publisher<sensor_msgs::msg::LaserScan>("lidar", 10);
+      timer_ = create_timer(1.0s / rate, std::bind(&NuSimulator::timer_callback, this));
+      marker_timer_ = create_timer(1.0s / 5, std::bind(&NuSimulator::marker_timer_callback, this));
+      reset_service_ = create_service<std_srvs::srv::Empty>("~/reset",
+          std::bind(&NuSimulator::reset_callback, this, std::placeholders::_1,
+        std::placeholders::_2));
+      tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+      tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+      tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
+      wheel_subscription_ = create_subscription<nuturtlebot_msgs::msg::WheelCommands>("red/wheel_cmd",
+        10, std::bind(&NuSimulator::wheel_callback, this, std::placeholders::_1));
+      sensor_publisher_ = create_publisher<nuturtlebot_msgs::msg::SensorData>("red/sensor_data", 10);
+      dd_robot = turtlelib::DiffDrive(track_width, wheel_radius, turtlelib::WheelPosition(),
+        turtlelib::RobotConfiguration(0.0, 0.0, 0.0));
+      odom_wheel_pos = turtlelib::WheelPosition();
+      //setup generators
+      g_distribution = std::normal_distribution<double> (0.0, std::sqrt(input_noise));
+      m_distribution = std::normal_distribution<double> (0.0, std::sqrt(basic_sensor_variance));
+      u_distribution = std::uniform_real_distribution<double> (-slip_fraction, slip_fraction);
+      l_distribution = std::normal_distribution<double> (0.0, std::sqrt(noise_level));
+    }
   }
 
 private:
@@ -197,6 +199,7 @@ private:
   double laser_samples;
   double laser_resolution;
   double noise_level;
+  bool draw_only;
   // initialize random number generators
   unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
   std::mt19937 generator = std::mt19937(seed);
