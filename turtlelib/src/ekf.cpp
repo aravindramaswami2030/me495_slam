@@ -126,10 +126,6 @@ namespace turtlelib {
         return H;
     };
 
-    double EKFSLAM::landmark_index() const {
-        return new_landmark_index;
-    }
-
     arma::vec EKFSLAM::get_landmark(int j) const {
         return x.subvec(2*j + 1, 2*j + 2);
     }

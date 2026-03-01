@@ -28,6 +28,7 @@
 ///   laser_samples (int): Number of laser beams per scan. Default is 360
 ///   laser_resolution (double): Laser angular resolution scaling factor. Default is 1.0.
 ///   laser_noise (double): Variance of Gaussian noise added to laser range measurements.
+///   draw_only (bool): Only draws the walls and obstacles if this parameter is set to true. Default is False. 
 ///
 /// @section PUBLISHES:
 ///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep.
