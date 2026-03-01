@@ -1,33 +1,50 @@
 /// \file
-/// \brief Sets up simulator for turtlebot3_burger robot
+/// \brief Sets up simulator for turtlebot3_burger robot.
 ///
 /// @section PARAMETERS:
-///   rate (double): Simulation update rate in Hz, default is 100.0 hz
-///   x0 (double): Initial x position of the robot in the world frame, default is 0.0
-///   y0 (double): Initial y position of the robot in the world frame, default is 0.0
-///   theta0 (double): Initial orientation of the robot in radians, default is 0.0
-///   arena_x (double): Length of the arena in the x-direction, default is 5.0
-///   arena_y (double): Length of the arena in the y-direction, default is 5.0
-///   obstacles.x (std::vector<double>): x positions of circular obstacles in the world frame
-///   obstacles.y (std::vector<double>): y positions of circular obstacles in the world frame
-///   obstacles.r (double): Radius of circular obstacle (all must be the same)
-///   motor_cmd_per_rad_sec (double): Conversion between mcu and rad/s. Default is 41.6666666667 mcu/rad/s
-///   encoder_ticks_per_rad (double): Conversion between encoder ticks. Default is 651.898646904 ticks/rad
-///   track_width (double): Perpendicular distance between left and right wheels. Default is 0.033m
-///   wheel_radius (double): Radius of the wheels. Default 0.16m
+///   rate (double): Simulation update rate in Hz. Default is 100.0 Hz.
+///   x0 (double): Initial x position of the robot in the world frame. Default is 0.0.
+///   y0 (double): Initial y position of the robot in the world frame. Default is 0.0.
+///   theta0 (double): Initial orientation of the robot in radians. Default is 0.0.
+///   arena_x (double): Length of the arena in the x-direction. Default is 5.0.
+///   arena_y (double): Length of the arena in the y-direction. Default is 5.0.
+///   obstacles.x (std::vector<double>): x positions of circular obstacles in the world frame.
+///   obstacles.y (std::vector<double>): y positions of circular obstacles in the world frame.
+///   obstacles.r (double): Radius of circular obstacles (all must be the same).
+///   motor_cmd_per_rad_sec (double): Conversion between motor command units and rad/s.
+///       Default is 41.6666666667 mcu/rad/s.
+///   encoder_ticks_per_rad (double): Conversion between encoder ticks and radians.
+///       Default is 651.898646904 ticks/rad.
+///   track_width (double): Distance between left and right wheels. Default is 0.033 m.
+///   wheel_radius (double): Radius of the wheels. Default is 0.16 m.
+///   input_noise (double): Variance of Gaussian noise applied to wheel velocity commands.
+///   slip_fraction (double): Uniform slip fraction applied multiplicatively to wheel motion.
+///   basic_sensor_variance (double): Variance of Gaussian noise applied to relative obstacle observations.
+///   max_range (double): Maximum detection range for fake landmark sensor. 
+///   collision_radius (double): Radius used for robot-obstacle collision detection. Default is 0.11m.
+///   laser_min_range (double): Minimum valid laser scan range. Default is 0.12m.
+///   laser_max_range (double): Maximum valid laser scan range. Default is 3.5m.
+///   angle_increment (double): Angular increment between laser beams (radians). Default is 1 deg
+///   laser_samples (int): Number of laser beams per scan. Default is 360
+///   laser_resolution (double): Laser angular resolution scaling factor. Default is 1.0.
+///   laser_noise (double): Variance of Gaussian noise added to laser range measurements.
 ///
 /// @section PUBLISHES:
-///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep
-///   ~/real_walls (visualization_msgs::msg::MarkerArray): Visualization of arena walls
-///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of obstacles
-///   red/sensor_data (nuturtlebot_msgs::msg::SensorData): Simulated sensor data
-///   tf2 broadcaster (tf2_ros::TransformBroadcaster): broadcasts tf between nusim/world and red/base_footprint
+///   ~/timestep (std_msgs::msg::UInt64): Current simulation timestep.
+///   ~/real_walls (visualization_msgs::msg::MarkerArray): Visualization of arena walls.
+///   ~/real_obstacles (visualization_msgs::msg::MarkerArray): Visualization of ground-truth obstacles.
+///   /fake_sensor (visualization_msgs::msg::MarkerArray): Noisy relative landmark detections.
+///   red/sensor_data (nuturtlebot_msgs::msg::SensorData): Simulated encoder sensor data.
+///   lidar (sensor_msgs::msg::LaserScan): Simulated laser scan. 
+///   /true_path (nav_msgs::msg::Path): True robot trajectory.
+///   tf2 broadcaster (tf2_ros::TransformBroadcaster): Broadcasts transform between
+///       nusim/world and red/base_footprint.
 ///
 /// @section SUBSCRIBES:
-///   red/wheel_cmd (nuturtlebot_msgs::msg::WheelCommands): Simulated wheel commands
+///   red/wheel_cmd (nuturtlebot_msgs::msg::WheelCommands): Simulated wheel velocity commands.
 ///
 /// @section SERVERS:
-///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state
+///   ~/reset (std_srvs::srv::Empty): Resets the simulator to its initial state.
 ///
 
 #include <chrono>
@@ -69,6 +86,7 @@ public:
   /// Initializes ROS parameters, publishers, services, timers, and TF broadcasters.
   /// Publishes the arena walls and obstacles upon startup.
   /// Sets the initial pose of the robot.
+  /// Publishes fake relative sensor measurements and true robot path 
   NuSimulator()
   : Node("nusimulator"), timestep(0), dd_robot(0.0, 0.0)
   {
@@ -86,13 +104,13 @@ public:
     encoder_conv = declare_parameter("encoder_ticks_per_rad", 651.898646904);
     track_width = declare_parameter<double>("track_width", 0.033);
     wheel_radius = declare_parameter<double>("wheel_radius", 0.16);
-    input_noise = declare_parameter("input_noise", 0.1);
-    slip_fraction = declare_parameter("slip_fraction", 0.1);
+    input_noise = declare_parameter("input_noise", 0.05);
+    slip_fraction = declare_parameter("slip_fraction", 0.5);
     basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.01);
     max_range = declare_parameter("max_range", 0.5);
     collision_radius = declare_parameter("collision_radius", 0.11);
     min_laser_range = declare_parameter("laser_min_range", 0.120);
-    max_laser_range = declare_parameter("laser_max_range", 8.5);
+    max_laser_range = declare_parameter("laser_max_range", 3.5);
     angle_increment = declare_parameter("angle_increment", 0.0174533);
     laser_samples = declare_parameter("laser_samples", 360);
     laser_resolution = declare_parameter("laser_resolution", 1.0);
@@ -123,6 +141,7 @@ public:
     sensor_publisher_ = create_publisher<nuturtlebot_msgs::msg::SensorData>("red/sensor_data", 10);
     dd_robot = turtlelib::DiffDrive(track_width, wheel_radius, turtlelib::WheelPosition(),
       turtlelib::RobotConfiguration(0.0, 0.0, 0.0));
+    odom_wheel_pos = turtlelib::WheelPosition();
     // set QoS profile to transient local
     rclcpp::QoS qos(rclcpp::KeepLast(1));
     qos.transient_local();
@@ -186,6 +205,7 @@ private:
   std::uniform_real_distribution<double> u_distribution; 
   std::normal_distribution<double> l_distribution; 
   turtlelib::DiffDrive dd_robot;
+  turtlelib::WheelPosition odom_wheel_pos;
   geometry_msgs::msg::PoseStamped gt_pose;
   rclcpp::Publisher<std_msgs::msg::UInt64>::SharedPtr publisher_;
   rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr laser_publisher_;
@@ -324,8 +344,22 @@ private:
   /// process wheel callbackj
   void wheel_callback(const nuturtlebot_msgs::msg::WheelCommands::SharedPtr msg)
   {
-    left_wheel_speed = (((msg->left_velocity) / motor_conv) + g_distribution(generator)) * (1 + u_distribution(generator));
-    right_wheel_speed = (((msg->right_velocity) / motor_conv) + g_distribution(generator)) * (1 + u_distribution(generator));
+    // no noise added if wheel is commanded to stop 
+    if (std::abs(msg -> left_velocity) <= 1e-9) {
+      left_wheel_speed = ((msg->left_velocity) / motor_conv);
+    }
+    // add gaussian noise to actual wheel speed that was commanded
+    else {
+      left_wheel_speed = ((msg->left_velocity) / motor_conv) + g_distribution(generator);
+    }
+    // no noise added if wheel is commanded to stop 
+    if (std::abs(msg -> right_velocity) <= 1e-9) {
+      right_wheel_speed = ((msg->right_velocity) / motor_conv);
+    }
+    // add gaussian noise to actual wheel speed that was commanded
+    else {
+      right_wheel_speed = ((msg->right_velocity) / motor_conv) + g_distribution(generator);
+    }
   }
 
   /// \brief Advances the simulation and publishes state, time, tf information
@@ -336,9 +370,12 @@ private:
     // RCLCPP_INFO_STREAM(get_logger(), std::format("{}", message.data));
     publisher_->publish(message);
     timestep += 1.0 / rate;
-    // update wheel position
-    auto nphi_l = dd_robot.wheel_position().phi_l + left_wheel_speed * 1.0 / rate;
-    auto nphi_r = dd_robot.wheel_position().phi_r + right_wheel_speed * 1.0 / rate;
+    // update true wheel position
+    auto nphi_l = dd_robot.wheel_position().phi_l + left_wheel_speed * (1 + u_distribution(generator)) * 1.0 / rate;
+    auto nphi_r = dd_robot.wheel_position().phi_r + right_wheel_speed * (1 + u_distribution(generator)) * 1.0 / rate;
+    // update odom wheel position (without noise from slipping)
+    odom_wheel_pos.phi_l += left_wheel_speed * 1.0/rate;
+    odom_wheel_pos.phi_r += right_wheel_speed * 1.0/rate;
     dd_robot.forward_kinematics(turtlelib::WheelPosition(nphi_l, nphi_r));
     detect_collision();
     gt_pose.pose.position.x = dd_robot.robot_configuration().x;
@@ -350,8 +387,8 @@ private:
     gt_pose.header.frame_id = "nusim/world";
     auto sens_msg = nuturtlebot_msgs::msg::SensorData();
     sens_msg.stamp = gt_pose.header.stamp;
-    sens_msg.left_encoder = dd_robot.wheel_position().phi_l * encoder_conv;
-    sens_msg.right_encoder = dd_robot.wheel_position().phi_r * encoder_conv;
+    sens_msg.left_encoder = odom_wheel_pos.phi_l * encoder_conv;
+    sens_msg.right_encoder = odom_wheel_pos.phi_r * encoder_conv;
     sensor_publisher_->publish(sens_msg);
     // publish true robot position
     geometry_msgs::msg::TransformStamped t;
@@ -404,7 +441,9 @@ private:
     obs_marray.markers = obs_vec;
     marker_obstacle_publisher_->publish(obs_marray);
   }
-
+  // Detects a collision between the robot and an obstacle
+  // If a collision is detected, the robot is pushed radially back until its collision radius 
+  // is tangent to the obstacle.  
   void detect_collision(){
     auto robot_start = turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y);
       for(std::size_t i = 0; i < obstacle_x.size(); i++){

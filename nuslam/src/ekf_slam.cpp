@@ -1,22 +1,21 @@
 /// \file
-/// \brief Sets up odometry node for the robot and publishes odom data based on joint state data
+/// \brief Sets up combined odometry and EKF SLAM node to estimate robot pose and landmark locations.
 ///
 /// @section PARAMETERS:
-///   body_id (std::string): Name of the base_link in the robot. Default is base_footprint.
-///   odom_id (std::string): Name of the odom frame to publish to. Default is odom.
 ///   wheel_left (std::string): Name of the left wheel joint in the robot.
 ///   wheel_right (std::string): Name of the right wheel joint in the robot.
-///   wheel_radius (double): Radius of the wheels. Default 0.16m.
+///   wheel_radius (double): Radius of the wheels.
+///   track_width (double): Distance between wheels.
+///   obstacles.r (double): Radius of the cylindrical landmarks. Default is 0.038m.
+///   max_landmarks (int): Maximum number of landmarks maintained in the EKF state.
 ///
 /// @section PUBLISHES:
-///   odom (nav_msgs::msg::Odometry): Odometry information
-///   tf_broadcaster (tf2_ros::TransformBroadcaster): publishes tf frame between body_id and odom_id
+///   slam_obstacles (visualization_msgs::msg::MarkerArray): Estimated landmark positions in the map frame.
+///   tf_broadcaster (tf2_ros::TransformBroadcaster): Publishes transform between map and odom frame.
 ///
 /// @section SUBSCRIBES:
-///   joint_states (sensor_msgs::msg::JointState): joint states of the robot
-///
-/// @section SERVERS:
-///   initial_pose (nuturtle_control::srv::InitialPose): Resets the odometry to the specified pose.
+///   joint_states (sensor_msgs::msg::JointState): Wheel joint states used for odometry propagation.
+///   /fake_sensor (visualization_msgs::msg::MarkerArray): Relative landmark observations used for EKF updates.
 ///
 
 #include <chrono>
@@ -102,7 +101,7 @@ private:
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
-    // update wheel positions
+    // update wheel positions based on the wheel callbacks
     current_wheel_pos.phi_l = msg->position.at(0);
     current_wheel_pos.phi_r = msg->position.at(1);
     (void) dd_robot.forward_kinematics(current_wheel_pos);
@@ -112,7 +111,7 @@ private:
     // compute twist from odometry data
     auto twist = slam_dd_robot.forward_kinematics(current_wheel_pos);
     ekf.predict(twist);
-    // loop through measurements
+    // loop through measurements and perform the ekf predict and update steps
     for (const auto & marker : msg->markers) {
         int id = marker.id;
         double x = marker.pose.position.x;
@@ -126,7 +125,7 @@ private:
     }
     auto state = ekf.state_estimate();
     slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1), state(2)));
-    // publish a transform from map to odom
+    // publish a transform from map to odom to incorporate the ekf updates
     auto T_mb = turtlelib::Transform2D(turtlelib::Vector2D(state(1), state(2)), state(0));
     auto T_ob = turtlelib::Transform2D(turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y), dd_robot.robot_configuration().theta);
     auto T_mo = T_mb * T_ob.inv();
@@ -144,13 +143,13 @@ private:
     t.transform.rotation.z = q.z();
     t.transform.rotation.w = q.w();
     tf_broadcaster_->sendTransform(t);
-    // publish the updated markers as green
     visualization_msgs::msg::MarkerArray marker_array;
     int id = 0;
     auto landmarks = ekf.landmarks();
     if (landmarks(0) == -10) {
       return;
     }
+    // publish the updated markers as green
     for (arma::uword i = 0; i+1 < landmarks.n_rows; i+=2) {
         visualization_msgs::msg::Marker marker;
         marker.header.frame_id = "map";

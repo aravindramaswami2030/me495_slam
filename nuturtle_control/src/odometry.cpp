@@ -1,22 +1,30 @@
 /// \file
-/// \brief Sets up odometry node for the robot and publishes odom data based on joint state data
+/// \brief Sets up odometry node for the robot and publishes odom data based on joint state data.
 ///
 /// @section PARAMETERS:
-///   body_id (std::string): Name of the base_link in the robot. Default is base_footprint.
-///   odom_id (std::string): Name of the odom frame to publish to. Default is odom.
+///   body_id (std::string): Name of the robot base frame. Default is "base_footprint".
+///   odom_id (std::string): Name of the odometry reference frame. Default is "odom".
 ///   wheel_left (std::string): Name of the left wheel joint in the robot.
 ///   wheel_right (std::string): Name of the right wheel joint in the robot.
-///   wheel_radius (double): Radius of the wheels. Default 0.16m.
+///   wheel_radius (double): Radius of the wheels.
+///   track_width (double): Distance between the wheels.
+///   odom_topic (std::string): Topic name used to publish nav_msgs::msg::Odometry. Default is odom.
+///   path_topic (std::string): Topic name used to publish nav_msgs::msg::Path. Default is odom_path.
 ///
 /// @section PUBLISHES:
-///   odom (nav_msgs::msg::Odometry): Odometry information
-///   tf_broadcaster (tf2_ros::TransformBroadcaster): publishes tf frame between body_id and odom_id
+///   odom_topic (nav_msgs::msg::Odometry): Odometry message containing
+///       estimated robot pose and twist. It is in the frame of odom_id. 
+///   path_topic (nav_msgs::msg::Path): Robot path. It is in the frame of odom_id. 
+///   tf_broadcaster (tf2_ros::TransformBroadcaster): Publishes transform between
+///       odom_id and body_id frames.
 ///
 /// @section SUBSCRIBES:
-///   joint_states (sensor_msgs::msg::JointState): joint states of the robot
+///   joint_states (sensor_msgs::msg::JointState): Wheel joint states used to compute
+///       differential drive forward kinematics.
 ///
 /// @section SERVERS:
-///   initial_pose (nuturtle_control::srv::InitialPose): Resets the odometry to the specified pose.
+///   initial_pose (nuturtle_control::srv::InitialPose): Resets the odometry
+///       to the specified pose.
 ///
 
 #include <chrono>
