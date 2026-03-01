@@ -86,9 +86,9 @@ public:
     encoder_conv = declare_parameter("encoder_ticks_per_rad", 651.898646904);
     track_width = declare_parameter<double>("track_width", 0.033);
     wheel_radius = declare_parameter<double>("wheel_radius", 0.16);
-    input_noise = declare_parameter("input_noise", 0.0);
-    slip_fraction = declare_parameter("slip_fraction", 0.0);
-    basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.0);
+    input_noise = declare_parameter("input_noise", 0.1);
+    slip_fraction = declare_parameter("slip_fraction", 0.1);
+    basic_sensor_variance = declare_parameter("basic_sensor_variance", 0.01);
     max_range = declare_parameter("max_range", 0.5);
     collision_radius = declare_parameter("collision_radius", 0.11);
     min_laser_range = declare_parameter("laser_min_range", 0.120);
@@ -142,6 +142,12 @@ public:
     draw_walls();
     // publish obstacles
     draw_obstacles();
+
+    //setup generators
+    g_distribution = std::normal_distribution<double> (0.0, std::sqrt(input_noise));
+    m_distribution = std::normal_distribution<double> (0.0, std::sqrt(basic_sensor_variance));
+    u_distribution = std::uniform_real_distribution<double> (-slip_fraction, slip_fraction);
+    l_distribution = std::normal_distribution<double> (0.0, std::sqrt(noise_level));
   }
 
 private:
@@ -175,10 +181,10 @@ private:
   // initialize random number generators
   unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
   std::mt19937 generator = std::mt19937(seed);
-  std::normal_distribution<double> g_distribution = std::normal_distribution<double> (0.0, std::sqrt(input_noise));
-  std::normal_distribution<double> m_distribution = std::normal_distribution<double> (0.0, std::sqrt(basic_sensor_variance));
-  std::uniform_real_distribution<double> u_distribution = std::uniform_real_distribution<double> (-slip_fraction, slip_fraction);
-  std::normal_distribution<double> l_distribution = std::normal_distribution<double> (0.0, std::sqrt(noise_level));
+  std::normal_distribution<double> g_distribution;
+  std::normal_distribution<double> m_distribution;
+  std::uniform_real_distribution<double> u_distribution; 
+  std::normal_distribution<double> l_distribution; 
   turtlelib::DiffDrive dd_robot;
   geometry_msgs::msg::PoseStamped gt_pose;
   rclcpp::Publisher<std_msgs::msg::UInt64>::SharedPtr publisher_;
@@ -388,7 +394,7 @@ private:
         if (std::sqrt((rel_x * rel_x + rel_y * rel_y)) > max_range) {
           action = 2;
         }
-        obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, output_pose.point.x, output_pose.point.y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, false, action));
+        obs_vec.push_back(draw_cylinder(i + obstacle_x.size(), obstacle_r, rel_x, rel_y, "red/base_footprint", std::vector<double> {1.0, 1.0, 0.0}, false, action));
       }
       catch (tf2::TransformException & ex){
           return;

@@ -53,7 +53,7 @@ public:
   : Node("slam"), 
   dd_robot(0.0, 0.0), 
   slam_dd_robot(0.0, 0.0),
-  ekf(10, arma::Mat<double>(3, 3, arma::fill::eye), 
+  ekf(10, arma::Mat<double>(3, 3, arma::fill::eye) * 0.01, 
   arma::Mat<double>(2, 2, arma::fill::eye) * 0.01)
   {
     // get all ros parameters
