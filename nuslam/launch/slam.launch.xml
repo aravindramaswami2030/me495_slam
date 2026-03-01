@@ -7,14 +7,16 @@
 
     <group if="$(eval '\'$(var robot)\'==\'nusim\'')">
         <node pkg="nusim" exec="nusim">
-            <param from="$(find-pkg-share nuturtle_control)/config/turtle_control_params.yaml"/>
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
             <param from="$(find-pkg-share nusim)/config/basic_world.yaml"/>
             <param from="$(find-pkg-share nusim)/config/sensor.yaml"/>
         </node>
+        
         <node pkg="nuslam" exec="ekf_slam" output="screen">
             <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
             <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
         </node>
+    
         <node pkg="nuturtle_control" exec="odometry" name="blue_odometry">
             <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
             <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
