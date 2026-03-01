@@ -55,22 +55,30 @@ public:
     wheel_right = declare_parameter<std::string>("wheel_right", "-1");
     radius = declare_parameter<double>("wheel_radius", -11.0);
     track_width = declare_parameter<double>("track_width", -11.0);
+    odom_topic = declare_parameter<std::string>("odom_topic", "odom");
+    path_topic = declare_parameter<std::string>("path_topic", "odom_path");
     if ((radius == -11.0) || (track_width == -11.0) || (wheel_left == "-1") ||
       (wheel_right == "-1"))
     {
       RCLCPP_ERROR_STREAM(get_logger(), "Parameter is not supplied correctly:");
+      RCLCPP_ERROR_STREAM(get_logger(), body_id);
+      RCLCPP_ERROR_STREAM(get_logger(), odom_id);
+      RCLCPP_ERROR_STREAM(get_logger(), wheel_left);
+      RCLCPP_ERROR_STREAM(get_logger(), wheel_right);
+      RCLCPP_ERROR_STREAM(get_logger(), radius);
+      RCLCPP_ERROR_STREAM(get_logger(), track_width);
       rclcpp::shutdown();
     }
     // setup publishers and subscribers
     joint_states_subscriber_ = create_subscription<sensor_msgs::msg::JointState>("joint_states", 10,
       std::bind(&Odometry::joint_callback, this, std::placeholders::_1));
-    odom_publisher_ = create_publisher<nav_msgs::msg::Odometry>("odom", 10);
+    odom_publisher_ = create_publisher<nav_msgs::msg::Odometry>(odom_topic, 10);
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
     dd_robot = turtlelib::DiffDrive(track_width, radius);
     odom_data = nav_msgs::msg::Odometry();
     odom_data.header.frame_id = odom_id;
     odom_data.child_frame_id = body_id;
-    odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>("/odom_path", 10);
+    odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>(path_topic, 10);
     odom_robot_path_msg = nav_msgs::msg::Path();
     odom_robot_path_msg.header.frame_id = odom_id;
     // setup services
@@ -86,6 +94,8 @@ private:
   std::string wheel_right;
   double radius;
   double track_width;
+  std::string odom_topic;
+  std::string path_topic;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_states_subscriber_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_publisher_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;

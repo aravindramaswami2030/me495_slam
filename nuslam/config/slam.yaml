@@ -1,0 +1,23 @@
+/blue_odometry:
+  ros__parameters:
+    body_id: "blue/base_footprint"
+    odom_id: "nusim/world"
+    wheel_left: "blue/wheel_left_joint"
+    wheel_right: "blue/wheel_right_joint"
+    odom_topic: "blue_odom"
+    path_topic: "odom_path"
+
+/green_odometry:
+  ros__parameters:
+    body_id: "green/base_footprint"
+    odom_id: "odom"
+    wheel_left: "green/wheel_left_joint"
+    wheel_right: "green/wheel_right_joint"
+    odom_topic: "green_odom"
+    path_topic: "slam_path"
+
+/slam:
+  ros__parameters:
+    N: 5
+    wheel_left: "green/wheel_left_joint"
+    wheel_right: "green/wheel_right_joint"

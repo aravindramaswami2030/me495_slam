@@ -1,0 +1,13 @@
+/nusimulator:
+  ros__parameters:
+    input_noise: 0.0 
+    slip_fraction: 0.0
+    basic_sensor_variance: 0.0
+    max_range: 8.5
+    collision_radius: 0.11
+    min_laser_range: 0.120
+    max_laser_range: 8.5
+    angle_increment: 0.0174533
+    laser_samples: 360
+    laser_resolution: 1.0
+    noise_level: 0.15

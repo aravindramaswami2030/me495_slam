@@ -56,6 +56,8 @@ public:
     {
       RCLCPP_ERROR_STREAM(get_logger(), "Parameter is not supplied correctly:");
       rclcpp::shutdown();
+      RCLCPP_ERROR_STREAM(get_logger(), radius);
+      RCLCPP_ERROR_STREAM(get_logger(), track_width);
     }
     dd_robot = turtlelib::DiffDrive(track_width, radius);
     // setup publishers

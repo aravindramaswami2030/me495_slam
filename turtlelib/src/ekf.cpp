@@ -4,19 +4,38 @@
 #include "armadillo"
 #include "cmath"
 #include "turtlelib/angle.hpp"
+#include "print"
 
 namespace turtlelib {
-
-    EKFSLAM::EKFSLAM(const arma::vec & x_init, const arma::Mat<double> & sigma_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init, int num_landmarks) {
-        N = num_landmarks;
-        x = x_init;
-        sigma = sigma_init;
-        Q = Q_init;
-        R = R_init;
-        A_rhs = arma::mat (2*N + 3, 2*N + 3, arma::fill::zeros);
-        I = arma::mat (2*N + 3, 2*N + 3, arma::fill::eye);
-        H = arma::mat (2, 2*N + 3, arma::fill::zeros);
+    EKFSLAM::EKFSLAM(int num_landmarks, const arma::mat & Q_init,const arma::mat & R_init): 
+    N(num_landmarks),
+    new_landmark_index(3),
+    x(2*N + 3, arma::fill::zeros),
+    sigma(2*N + 3, 2*N + 3, arma::fill::zeros),
+    Q(2*N + 3, 2*N + 3, arma::fill::zeros),
+    R(R_init),
+    A_rhs(2*N + 3, 2*N + 3, arma::fill::zeros),
+    I(2*N + 3, 2*N + 3, arma::fill::eye),
+    H(2, 2*N + 3, arma::fill::zeros)
+    {
+        sigma.submat(3,3, 2*N+2, 2*N+2) = arma::eye<arma::mat>(2*N, 2*N) * 1e6;
+        Q.submat(0,0,2,2) = Q_init;
+        landmark_ids.clear();
     };
+
+    EKFSLAM::EKFSLAM(int num_landmarks, const arma::vec & x_init, const arma::mat & sigma_init,  const arma::mat & Q_init, const arma::mat & R_init):
+    N(num_landmarks),
+    new_landmark_index(3),
+    x(x_init),
+    sigma(sigma_init),
+    Q(Q_init),
+    R(R_init),
+    A_rhs(2*N + 3, 2*N + 3, arma::fill::zeros),
+    I(2*N + 3, 2*N + 3, arma::fill::eye),
+    H(2, 2*N + 3, arma::fill::zeros)
+    {
+        landmark_ids.clear();
+    }
 
     void EKFSLAM::predict(const turtlelib::Twist2D & twist) {
         auto A = A_t(twist);
@@ -47,6 +66,21 @@ namespace turtlelib {
         x = x + K*(inn);
         // update covariance
         sigma = (I - K * H) * sigma;
+    };
+
+    arma::vec EKFSLAM::state_estimate() const {
+        return x;
+    };
+
+    arma::Mat<double> EKFSLAM::covariance() const {
+        return sigma;
+    }
+
+    arma::vec EKFSLAM::landmarks() const {
+        if (new_landmark_index <= 4){
+            return {-1};
+        } 
+        return x.subvec(3, new_landmark_index-1);
     };
 
     arma::Mat<double> EKFSLAM::A_t (const turtlelib::Twist2D & twist) {
@@ -92,6 +126,10 @@ namespace turtlelib {
         return H;
     };
 
+    double EKFSLAM::landmark_index() const {
+        return new_landmark_index;
+    }
+
     arma::vec EKFSLAM::get_landmark(int j) const {
         return x.subvec(2*j + 1, 2*j + 2);
     }
@@ -120,7 +158,7 @@ namespace turtlelib {
         // get the landmark coordinates
         auto landmark = get_landmark(j);
         // compute range and bearing measurements
-        auto z_rb = arma::vec {2};
+        auto z_rb = arma::vec(2);
         auto dx = landmark(0) - x(1);
         auto dy = landmark(1) - x(2);
         z_rb(0) = std::sqrt(dx * dx + dy * dy);

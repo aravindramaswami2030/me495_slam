@@ -104,8 +104,8 @@ target_link_libraries(converter turtlelib)
 target_link_libraries(frame_main turtlelib)
 
 # install Armadillo for matrix library
-target_link_libraries(turtlelib PUBLIC ${Armadillo_LIBRARIES})
-target_include_directories(turtlelib PUBLIC ${Armadillo_INCLUDE_DIRS})
+target_link_libraries(turtlelib PUBLIC ${ARMADILLO_LIBRARIES})
+target_include_directories(turtlelib PUBLIC ${ARMADILLO_INCLUDE_DIRS})
 
 # install converter, frame_main
 install(TARGETS converter RUNTIME DESTINATION bin)

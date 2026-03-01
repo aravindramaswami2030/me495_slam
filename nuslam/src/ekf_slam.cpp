@@ -25,6 +25,8 @@
 #include <format>
 #include <vector>
 #include <stdexcept>
+#include <cmath>
+#include "armadillo"
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "nav_msgs/msg/odometry.hpp"
@@ -35,7 +37,9 @@
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 #include "turtlelib/diff_drive.hpp"
 #include "turtlelib/se2d.hpp"
+#include "turtlelib/ekf.hpp"
 #include "nuturtle_control/srv/initial_pose.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
 
 using namespace std::chrono_literals;
 
@@ -46,113 +50,138 @@ public:
   ///
   /// Initializes ROS parameters, publishers, subscribers, services
   Slam()
-  : Node("slam"), dd_robot(0.0, 0.0)
+  : Node("slam"), 
+  dd_robot(0.0, 0.0), 
+  slam_dd_robot(0.0, 0.0),
+  ekf(10, arma::Mat<double>(3, 3, arma::fill::eye), 
+  arma::Mat<double>(2, 2, arma::fill::eye) * 0.01)
   {
     // get all ros parameters
-    body_id = declare_parameter<std::string>("body_id", "base_footprint");
-    odom_id = declare_parameter("odom_id", "odom");
     wheel_left = declare_parameter<std::string>("wheel_left", "-1");
     wheel_right = declare_parameter<std::string>("wheel_right", "-1");
     radius = declare_parameter<double>("wheel_radius", -11.0);
     track_width = declare_parameter<double>("track_width", -11.0);
+    obstacle_radius = declare_parameter<double>("obstacles.r", 0.038);
+    N = declare_parameter<int>("max_landmarks", 10);
     if ((radius == -11.0) || (track_width == -11.0) || (wheel_left == "-1") ||
       (wheel_right == "-1"))
     {
       RCLCPP_ERROR_STREAM(get_logger(), "Parameter is not supplied correctly:");
+      RCLCPP_ERROR_STREAM(get_logger(), wheel_left);
+      RCLCPP_ERROR_STREAM(get_logger(), wheel_right);
+      RCLCPP_ERROR_STREAM(get_logger(), radius);
+      RCLCPP_ERROR_STREAM(get_logger(), track_width);
+      RCLCPP_ERROR_STREAM(get_logger(), N);
       rclcpp::shutdown();
     }
     // setup publishers and subscribers
     joint_states_subscriber_ = create_subscription<sensor_msgs::msg::JointState>("joint_states", 10,
       std::bind(&Slam::joint_callback, this, std::placeholders::_1));
-    odom_publisher_ = create_publisher<nav_msgs::msg::Odometry>("odom", 10);
+    fake_sensor_subscriber_ = create_subscription<visualization_msgs::msg::MarkerArray>("/fake_sensor", 10,
+        std::bind(&Slam::sensor_callback, this, std::placeholders::_1));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+    marker_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("slam_obstacles", 10);
     dd_robot = turtlelib::DiffDrive(track_width, radius);
-    odom_data = nav_msgs::msg::Odometry();
-    odom_data.header.frame_id = odom_id;
-    odom_data.child_frame_id = body_id;
-    odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>("/odom_path", 10);
-    odom_robot_path_msg = nav_msgs::msg::Path();
-    odom_robot_path_msg.header.frame_id = odom_id;
-    // setup services
-    init_pose_srv_ = create_service<nuturtle_control::srv::InitialPose>("initial_pose",
-      std::bind(&Slam::initial_pose_callback, this, std::placeholders::_1,
-      std::placeholders::_2));
-  }
-
+    slam_dd_robot = turtlelib::DiffDrive(track_width, radius);
+    }
 private:
-  std::string body_id;
-  std::string odom_id;
   std::string wheel_left;
   std::string wheel_right;
   double radius;
   double track_width;
+  double obstacle_radius;
+  int N;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_states_subscriber_;
-  rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_publisher_;
+  rclcpp::Subscription<visualization_msgs::msg::MarkerArray>::SharedPtr fake_sensor_subscriber_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
-  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr odom_robot_path_publisher_;
-  nav_msgs::msg::Odometry odom_data;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_;
   turtlelib::DiffDrive dd_robot;
-  nav_msgs::msg::Path odom_robot_path_msg;
-  rclcpp::Service<nuturtle_control::srv::InitialPose>::SharedPtr init_pose_srv_;
-  std::vector<geometry_msgs::msg::PoseStamped> odom_robot_path;
+  turtlelib::DiffDrive slam_dd_robot;
+  turtlelib::WheelPosition current_wheel_pos;
+  turtlelib::EKFSLAM ekf;
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
-    // update odom state and publish data
-    odom_data.header.stamp = msg->header.stamp;
-    auto tw = dd_robot.forward_kinematics(turtlelib::WheelPosition(msg->position.at(0),
-      msg->position.at(1)));
-    auto r_twist = geometry_msgs::msg::Twist();
-    r_twist.linear.x = tw.x;
-    r_twist.angular.z = tw.omega;
-    odom_data.pose.pose.position.x = dd_robot.robot_configuration().x;
-    odom_data.pose.pose.position.y = dd_robot.robot_configuration().y;
+    // update wheel positions
+    current_wheel_pos.phi_l = msg->position.at(0);
+    current_wheel_pos.phi_r = msg->position.at(1);
+    (void) dd_robot.forward_kinematics(current_wheel_pos);
+  }
+
+  void sensor_callback(const visualization_msgs::msg::MarkerArray::SharedPtr msg) {
+    // compute twist from odometry data
+    auto twist = slam_dd_robot.forward_kinematics(current_wheel_pos);
+    ekf.predict(twist);
+    // loop through measurements
+    for (const auto & marker : msg->markers) {
+        int id = marker.id;
+        double x = marker.pose.position.x;
+        double y = marker.pose.position.y;
+        int action = marker.action;
+        if (action != visualization_msgs::msg::Marker::DELETE) {
+          auto r = std::sqrt(x*x + y*y);
+          auto b = std::atan2(y,x);
+          ekf.update(r, b, id);
+        }
+    }
+    auto state = ekf.state_estimate();
+    slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1), state(2)));
+    // publish a transform from map to odom
+    auto T_mb = turtlelib::Transform2D(turtlelib::Vector2D(state(1), state(2)), state(0));
+    auto T_ob = turtlelib::Transform2D(turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y), dd_robot.robot_configuration().theta);
+    auto T_mo = T_mb * T_ob.inv();
     tf2::Quaternion q;
-    q.setRPY(0, 0, dd_robot.robot_configuration().theta);
-    odom_data.pose.pose.orientation = tf2::toMsg(q);
-    odom_data.twist.twist = r_twist;
-    odom_publisher_->publish(odom_data);
-    // publish the tf frame
+    q.setRPY(0, 0, T_mo.rotation());
     geometry_msgs::msg::TransformStamped t;
-    t.header.stamp = msg->header.stamp;
-    t.header.frame_id = odom_id;
-    t.child_frame_id = body_id;
-    t.transform.translation.x = odom_data.pose.pose.position.x;
-    t.transform.translation.y = odom_data.pose.pose.position.y;
+    t.header.stamp = get_clock() -> now();
+    t.header.frame_id = "map";
+    t.child_frame_id = "odom";
+    t.transform.translation.x = T_mo.translation().x;
+    t.transform.translation.y = T_mo.translation().y;
     t.transform.translation.z = 0.0;
     t.transform.rotation.x = q.x();
     t.transform.rotation.y = q.y();
     t.transform.rotation.z = q.z();
     t.transform.rotation.w = q.w();
     tf_broadcaster_->sendTransform(t);
-    // publish odometry robot path
-    geometry_msgs::msg::PoseStamped odom_pose;
-    odom_pose.header.stamp = msg->header.stamp;
-    odom_pose.header.frame_id = odom_id;
-    odom_pose.pose.position.x = odom_data.pose.pose.position.x;
-    odom_pose.pose.position.y = odom_data.pose.pose.position.y;
-    odom_pose.pose.orientation = odom_data.pose.pose.orientation;
-    odom_robot_path.push_back(odom_pose);
-    odom_robot_path_msg.poses = odom_robot_path;
-    odom_robot_path_msg.header.stamp = msg->header.stamp;
-    odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
-  }
+    // publish the updated markers as green
+    visualization_msgs::msg::MarkerArray marker_array;
+    int id = 0;
+    auto landmarks = ekf.landmarks();
+    if (landmarks(0) == -10) {
+      return;
+    }
+    for (arma::uword i = 0; i+1 < landmarks.n_rows; i+=2) {
+        visualization_msgs::msg::Marker marker;
+        marker.header.frame_id = "map";
+        marker.header.stamp = this->get_clock()->now();
 
-  void initial_pose_callback(
-    const std::shared_ptr<nuturtle_control::srv::InitialPose::Request> request,
-    std::shared_ptr<nuturtle_control::srv::InitialPose::Response>)
-  {
-    // reset odometry location
-    odom_data.pose.pose.position.x = request->x;
-    odom_data.pose.pose.position.y = request->y;
-    tf2::Quaternion q;
-    q.setRPY(0, 0, request->theta);
-    odom_data.pose.pose.orientation = tf2::toMsg(q);
-    // reset robot config, also tracking the state
-    dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(request->x, request->y,
-      request->theta));
-  }
+        marker.ns = "slam_landmarks";
+        marker.id = id++;
+        marker.type = visualization_msgs::msg::Marker::CYLINDER;
+        marker.action = visualization_msgs::msg::Marker::ADD;
 
+        marker.pose.position.x = landmarks(i);;
+        marker.pose.position.y = landmarks(i + 1);
+        marker.pose.position.z = 0.125;
+
+        marker.pose.orientation.x = 0.0;
+        marker.pose.orientation.y = 0.0;
+        marker.pose.orientation.z = 0.0;
+        marker.pose.orientation.w = 1.0;
+
+        marker.scale.x = 2.0 * obstacle_radius; 
+        marker.scale.y = 2.0 * obstacle_radius;
+        marker.scale.z = 0.25;   
+
+        marker.color.r = 0.0;
+        marker.color.g = 1.0;
+        marker.color.b = 0.0;
+        marker.color.a = 1.0;
+        marker_array.markers.push_back(marker);
+    }
+    marker_pub_->publish(marker_array);
+  }
 };
 /// \brief Entry point for the NuSimulator ROS2 node
 int main(int argc, char * argv[])

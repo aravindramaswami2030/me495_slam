@@ -11,17 +11,28 @@ namespace turtlelib {
     class EKFSLAM {
 
         public:
-            EKFSLAM(const arma::vec & x_init, const arma::Mat<double> & sigma_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init, int num_landmarks);
+
+            EKFSLAM(int num_landmarks, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init);
+
+            EKFSLAM(int num_landmarks, const arma::vec & x_init, const arma::Mat<double> & sigma_init, const arma::Mat<double> & Q_init, const arma::Mat<double> & R_init);
 
             void predict (const turtlelib::Twist2D & twist);
 
             void update (double range, double bearing, int landmark_id);
+
+            arma::vec state_estimate() const;
+
+            arma::Mat<double> covariance() const;
+
+            arma::vec landmarks() const;
+
+            double landmark_index() const;
         
         private:
 
-            int N;
+            const int N;
 
-            int new_landmark_index = 3;
+            int new_landmark_index;
             
             arma::vec x;
             
@@ -33,7 +44,7 @@ namespace turtlelib {
 
             arma::Mat<double> A_rhs;
 
-            arma::Mat<double> I;
+            const arma::Mat<double> I;
 
             arma::Mat<double> H;
 
