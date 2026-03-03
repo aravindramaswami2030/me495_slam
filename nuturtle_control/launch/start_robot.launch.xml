@@ -48,6 +48,14 @@
         </include>
     </group>
 
+    <group if="$(eval '\'$(var robot)\'==\'none\'')">
+        <node pkg="nusim" exec="nusim">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <param from="$(find-pkg-share nusim)/config/basic_world.yaml"/>
+            <param from="$(find-pkg-share nusim)/config/sensor.yaml"/>
+        </node>
+    </group>
+
     <node pkg="tf2_ros" exec="static_transform_publisher" args="--x 0 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id odom"/>
 
     <group>

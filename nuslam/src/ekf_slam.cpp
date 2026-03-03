@@ -146,7 +146,7 @@ private:
     visualization_msgs::msg::MarkerArray marker_array;
     int id = 0;
     auto landmarks = ekf.landmarks();
-    if (landmarks(0) == -10) {
+    if (landmarks(0) == -1) {
       return;
     }
     // publish the updated markers as green
