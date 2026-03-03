@@ -23,5 +23,6 @@ The command `ros2 launch nuslam slam.launch.py robot:=nusim` will start and run 
 Example Screenshot: <img width="2560" height="1600" alt="slam" src="https://github.com/user-attachments/assets/7f458d15-16e7-42f4-a84b-6b8875bcf107" />
 
 
-Example Video: 
+Example Video: [slam.webm](https://github.com/user-attachments/assets/8e905b28-696d-440f-9ed3-f8908b7113cd)
+
 
