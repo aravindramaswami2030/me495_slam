@@ -37,7 +37,6 @@
 #include "turtlelib/diff_drive.hpp"
 #include "turtlelib/se2d.hpp"
 #include "turtlelib/ekf.hpp"
-#include "nuturtle_control/srv/initial_pose.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 
 using namespace std::chrono_literals;

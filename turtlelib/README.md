@@ -2,7 +2,7 @@
 
 `turtlelib` is a C++ library that provides basic functionality for this 
 2D robotics SLAM project. It includes utilities for angle handling, 2D geometry,
-rigid body transformations, twists, and simple SVG-based visualization.
+rigid body transformations, twists, and a simple SVG-based visualization. It also models a differential drive robot and provides an implementation of EKF - SLAM filter that is used by other ros packages in this project. 
 
 ## Header Files
 
@@ -70,6 +70,20 @@ Key Features
 - this class is used extensively in the nuturtle_control pkg
 - docs/Kinematics.pdf derives the formulas and equations implemented in the class
 
+### `ekf.hpp`
+
+Implements and EKF-SLAM Filter for a differential drive robot
+
+Key Features
+- predict() function computes a single step based on a given robot twist
+- update() incorporates the sensor measurement from a landmark for prediction. It creates a new landmark if it has not previously seen this landmark. 
+
+Key Assumptions
+- Assumes a differential drive robot
+- Assumes 2d slam problem (robot state is [x,y,theta])
+- Assumes range and bearing sensor 
+- Assumes maximum total number of landmarks (the actual number can be smaller, but the total number of landmarks should not exceed this)
+
 ## Usage
 
 Standard include tags are used to add these header files to cpp programs
@@ -79,3 +93,4 @@ Standard include tags are used to add these header files to cpp programs
 #include "turtlelib/geometry2d.hpp"
 #include "turtlelib/se2d.hpp"
 #include "turtlelib/diff_drive.hpp"
+#include "turtlelib/ekf.hpp"
