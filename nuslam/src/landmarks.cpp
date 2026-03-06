@@ -17,8 +17,14 @@
 #include "armadillo"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
+#include "geometry_msgs/msg/point_stamped.hpp"
+#include "geometry_msgs/msg/point.hpp"
 #include "turtlelib/circle_detection.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
+#include "tf2_ros/transform_broadcaster.hpp"
+#include "tf2_ros/transform_listener.hpp"
+#include "tf2_ros/buffer.hpp"
+#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 
 using namespace std::chrono_literals;
 
@@ -34,6 +40,8 @@ public:
     // get parameters
     min_laser_range = declare_parameter("laser_min_range", 0.120);
     max_laser_range = declare_parameter("laser_max_range", 3.5);
+    tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+    tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
     // setup publishers and subscribers
     lidar_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>("lidar", 10,
       std::bind(&Landmarks::lidar_callback, this, std::placeholders::_1));
@@ -43,6 +51,8 @@ public:
 private:
   double min_laser_range;
   double max_laser_range;
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr lidar_subscriber_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_1;
@@ -106,31 +116,44 @@ private:
     
     for (size_t i = 0; i < circles.size(); i++) {
         visualization_msgs::msg::Marker marker;
-        marker.header.frame_id = "red/base_scan";
+        marker.header.frame_id = "red/base_footprint";
         marker.header.stamp = msg->header.stamp;
         marker.ns = "lidar_landmarks";
         marker.id = i;
         marker.type = visualization_msgs::msg::Marker::CYLINDER;
         marker.action = visualization_msgs::msg::Marker::ADD;
+        // convert mesages to robot frame (that is what relative measurements are defined from)
+        try {
+          auto input_pose = geometry_msgs::msg::PointStamped();
+          input_pose.header.frame_id = "red/base_scan";
+          input_pose.header.stamp = rclcpp::Time(0);
+          input_pose.point.x = circles.at(i).at(0);
+          input_pose.point.y = circles.at(i).at(1);
+          input_pose.point.z = 0.0;
+          auto output_pose = tf_buffer_->transform(input_pose, "red/base_footprint");
+          marker.pose.position.x = output_pose.point.x;
+          marker.pose.position.y = output_pose.point.y;
+          marker.pose.position.z = 0.125;
 
-        marker.pose.position.x = circles.at(i).at(0);
-        marker.pose.position.y = circles.at(i).at(1);
-        marker.pose.position.z = 0.0;
+          marker.pose.orientation.x = 0.0;
+          marker.pose.orientation.y = 0.0;
+          marker.pose.orientation.z = 0.0;
+          marker.pose.orientation.w = 1.0;
 
-        marker.pose.orientation.x = 0.0;
-        marker.pose.orientation.y = 0.0;
-        marker.pose.orientation.z = 0.0;
-        marker.pose.orientation.w = 1.0;
+          marker.scale.x = 2.0 * 0.038; 
+          marker.scale.y = 2.0 * 0.038;
+          marker.scale.z = 0.25;   
 
-        marker.scale.x = 2.0 * 0.038; 
-        marker.scale.y = 2.0 * 0.038;
-        marker.scale.z = 0.25;   
-
-        marker.color.r = 1.0;
-        marker.color.g = 0.0;
-        marker.color.b = 1.0;
-        marker.color.a = 1.0;
-        marker_array.markers.push_back(marker);
+          marker.color.r = 1.0;
+          marker.color.g = 0.0;
+          marker.color.b = 1.0;
+          marker.color.a = 1.0;
+          marker_array.markers.push_back(marker);
+        }
+        catch (tf2::TransformException & ex){
+          RCLCPP_WARN_STREAM(get_logger(), ex.what());
+          continue;
+        }
     }
     marker_pub_->publish(marker_array);
   }

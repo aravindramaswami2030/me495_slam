@@ -133,7 +133,7 @@ namespace turtlelib {
             auto a = -A(1)/(2*A(0)) + x_mean;
             auto b = -A(2)/(2*A(0)) + y_mean;
             auto R = (A(1)*A(1) + A(3)*A(3) - 4*A(0)*A(3))/(4*A(0)*A(0));
-            // reject clusters that are too big in radius
+            // reject clusters that are too big in radius (helps avoid detecting the boundaries)
             if (abs(R - 0.038) >= 0.05){
                 continue;
             }
@@ -149,7 +149,7 @@ namespace turtlelib {
         auto p1 = cluster.front();
         auto p2 = cluster.back();
         auto width = turtlelib::magnitude(p2 - p1);
-        // reject clusters that are too small or too big
+        // reject clusters that are too small or too big (helps avoid detecting the walls)
         if (width < min_cluster_width || width > max_cluster_width){
             return false;
         }

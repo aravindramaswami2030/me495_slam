@@ -39,6 +39,10 @@ add_executable(landmarks src/landmarks.cpp)
 target_link_libraries(landmarks PUBLIC
   rclcpp::rclcpp
   turtlelib::turtlelib
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${geometry_msgs_TARGETS}
   ${sensor_msgs_TARGETS}
   ${ARMADILLO_LIBRARIES}
   ${visualization_msgs_TARGETS}
