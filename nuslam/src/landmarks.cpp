@@ -31,27 +31,79 @@ public:
   Landmarks()
   : Node("landmarks")
   {
-
+    // get parameters
+    min_laser_range = declare_parameter("laser_min_range", 0.120);
+    max_laser_range = declare_parameter("laser_max_range", 3.5);
     // setup publishers and subscribers
     lidar_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>("lidar", 10,
       std::bind(&Landmarks::lidar_callback, this, std::placeholders::_1));
     marker_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("lidar_obstacles", 10);
+    marker_pub_1 = create_publisher<visualization_msgs::msg::MarkerArray>("lidar_clusters", 10);
   }
 private:
+  double min_laser_range;
+  double max_laser_range;
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr lidar_subscriber_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_1;
 
   void lidar_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
 
     // get distance and angles from laser scan messages
-    auto clusters = turtlelib::cluster(msg -> ranges, msg -> angle_min, msg -> angle_increment, 0.1);
+    // remove invalid laser measurements
+    auto distances = std::vector<float>();
+    auto angles = std::vector<float>();
+    for (size_t i = 0; i < msg -> ranges.size(); i++){
+      auto angle = msg ->angle_min + i*msg -> angle_increment;
+      if ((msg -> ranges.at(i) >= min_laser_range) || (msg -> ranges.at(i) <= max_laser_range)){
+        distances.push_back(msg -> ranges.at(i));
+        angles.push_back(angle);
+      }
+    }
+    auto clusters = turtlelib::cluster(distances, angles, 0.05);
     auto circles = turtlelib::fit_circle(clusters);
     auto marker_array = visualization_msgs::msg::MarkerArray();
 
-    // clear all the old markers
+    // publish clusters
+    visualization_msgs::msg::MarkerArray marker_array1;
+    for (size_t i = 0; i < clusters.size(); i++) {
+        visualization_msgs::msg::Marker marker;
+        marker.header.frame_id = "red/base_scan";
+        marker.header.stamp = msg -> header.stamp;
+        marker.ns = "lidar_clusters";
+        marker.id = i;
+
+        marker.type = visualization_msgs::msg::Marker::POINTS;
+        marker.action = visualization_msgs::msg::Marker::ADD;
+
+        marker.scale.x = 0.05;
+        marker.scale.y = 0.05;
+        marker.scale.z = 0.05;
+
+        // give clusters different colors
+        marker.color.a = 1.0;
+        marker.color.r = (i * 53 % 255) / 255.0;
+        marker.color.g = (i * 97 % 255) / 255.0;
+        marker.color.b = (i * 193 % 255) / 255.0;
+
+        for (const auto & pt : clusters.at(i)){
+            geometry_msgs::msg::Point p;
+            p.x = pt.x;
+            p.y = pt.y;
+            p.z = 0.0;
+            marker.points.push_back(p);
+        }
+
+        marker_array1.markers.push_back(marker);
+    }
+
+    marker_pub_1->publish(marker_array1);
+
+    // publish circles 
     visualization_msgs::msg::Marker delete_marker;
     delete_marker.action = visualization_msgs::msg::Marker::DELETEALL;
     marker_array.markers.push_back(delete_marker);
+    
     for (size_t i = 0; i < circles.size(); i++) {
         visualization_msgs::msg::Marker marker;
         marker.header.frame_id = "red/base_scan";

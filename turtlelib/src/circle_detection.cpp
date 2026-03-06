@@ -7,16 +7,15 @@
 #include "algorithm"
 
 namespace turtlelib {
-    std::vector<std::vector<Point2D>> cluster(const std::vector<float> & range, double angle_min, double angle_increment, double threshold){
+    std::vector<std::vector<Point2D>> cluster(const std::vector<float> & range, const std::vector<float> & bearing, double threshold){
         // lidar data to x and y coordinates
         auto pts = std::vector<Point2D>();
-        auto angle = angle_min;
         for (size_t i = 0; i < range.size(); i++) {
             auto r = range.at(i);
-            auto x = r * std::cos(angle);
-            auto y = r * std::sin(angle);
+            auto b = bearing.at(i);
+            auto x = r * std::cos(b);
+            auto y = r * std::sin(b);
             pts.push_back(Point2D(x, y));
-            angle += angle_increment;
         }
         // generate the clusters
         auto clusters = std::vector<std::vector<Point2D>>();
@@ -96,10 +95,10 @@ namespace turtlelib {
             H(3, 3) = 0;
             // compute H.inv()
             arma::Mat<double> H_inv = arma::eye(4, 4);
-            H(0, 0) = 0.0;
-            H(0, 3) = -0.5;
-            H(3, 0) = -0.5;
-            H(3, 3) = -2*z_mean;
+            H_inv(0, 0) = 0.0;
+            H_inv(0, 3) = -0.5;
+            H_inv(3, 0) = -0.5;
+            H_inv(3, 3) = -2*z_mean;
             // compute SVD
             arma::mat U;
             arma::vec S; 
@@ -134,6 +133,10 @@ namespace turtlelib {
             auto a = -A(1)/(2*A(0)) + x_mean;
             auto b = -A(2)/(2*A(0)) + y_mean;
             auto R = (A(1)*A(1) + A(3)*A(3) - 4*A(0)*A(3))/(4*A(0)*A(0));
+            // reject clusters that are too big in radius
+            if (abs(R - 0.038) >= 0.05){
+                continue;
+            }
             // append it to the list of circles
             std::vector<double> circle = {a, b, R};
             circles.push_back(circle);
@@ -146,8 +149,8 @@ namespace turtlelib {
         auto p1 = cluster.front();
         auto p2 = cluster.back();
         auto width = turtlelib::magnitude(p2 - p1);
-        // reject clusters that are too small
-        if (width < min_cluster_width){
+        // reject clusters that are too small or too big
+        if (width < min_cluster_width || width > max_cluster_width){
             return false;
         }
         auto angles = arma::vec(cluster.size()-2);

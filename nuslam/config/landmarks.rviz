@@ -12,6 +12,7 @@ Panels:
         - /MarkerArray1/Topic1
         - /MarkerArray1/Namespaces1
         - /Real Obstacles1/Topic1
+        - /Detected Obstacles1
       Splitter Ratio: 0.5
     Tree Height: 1227
   - Class: rviz_common/Selection
@@ -226,6 +227,18 @@ Visualization Manager:
       Use Fixed Frame: true
       Use rainbow: true
       Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Detected Obstacles
+      Namespaces:
+        lidar_landmarks: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /lidar_obstacles
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
@@ -272,7 +285,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 13.57917594909668
+      Distance: 9.363632202148438
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1

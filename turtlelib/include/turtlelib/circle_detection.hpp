@@ -8,9 +8,9 @@
 #include "turtlelib/geometry2d.hpp"
 namespace turtlelib {
 
-    constexpr double min_cluster_width = 0.03;
-
-    std::vector<std::vector<Point2D>> cluster(const std::vector<float> & range, double angle_min, double angle_increment, double threshold);
+    constexpr double min_cluster_width = 0.01;
+    constexpr double max_cluster_width = 0.1;
+    std::vector<std::vector<Point2D>> cluster(const std::vector<float> & range, const std::vector<float> & bearing , double threshold);
 
     std::vector<std::vector<double>> fit_circle(const std::vector<std::vector<Point2D>> & clusters);
 
