@@ -35,6 +35,16 @@ target_link_libraries(ekf_slam PUBLIC
   ${visualization_msgs_TARGETS}
 )
 
+add_executable(landmarks src/landmarks.cpp)
+target_link_libraries(landmarks PUBLIC
+  rclcpp::rclcpp
+  turtlelib::turtlelib
+  ${sensor_msgs_TARGETS}
+  ${ARMADILLO_LIBRARIES}
+  ${visualization_msgs_TARGETS}
+)
+
+
 # Install folders.
 install(DIRECTORY
   launch
@@ -44,6 +54,7 @@ install(DIRECTORY
 
 install(TARGETS
   ekf_slam
+  landmarks
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)

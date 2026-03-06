@@ -7,15 +7,16 @@
 #include "algorithm"
 
 namespace turtlelib {
-    std::vector<std::vector<Point2D>> cluster(const std::vector<double> & range, const std::vector<double> & bearing, double threshold){
-        // convert range and bearing coordinates to x and y coordinates
+    std::vector<std::vector<Point2D>> cluster(const std::vector<float> & range, double angle_min, double angle_increment, double threshold){
+        // lidar data to x and y coordinates
         auto pts = std::vector<Point2D>();
+        auto angle = angle_min;
         for (size_t i = 0; i < range.size(); i++) {
             auto r = range.at(i);
-            auto b = bearing.at(i);
-            auto x = r * std::cos(b);
-            auto y = r * std::sin(b);
+            auto x = r * std::cos(angle);
+            auto y = r * std::sin(angle);
             pts.push_back(Point2D(x, y));
+            angle += angle_increment;
         }
         // generate the clusters
         auto clusters = std::vector<std::vector<Point2D>>();
@@ -51,8 +52,8 @@ namespace turtlelib {
                 clusters.pop_back();
             }
         }
-        // prune clusters to remove any clusters with less than three elements
-        std::erase_if(clusters, [](const std::vector<Point2D> & cl){ return cl.size() < 3; });
+        // prune clusters to remove any clusters with less than four elements
+        std::erase_if(clusters, [](const std::vector<Point2D> & cl){ return cl.size() < 4; });
 
         // prune clusters to remove any non circle clusters
         std::erase_if(clusters, [&](const std::vector<Point2D> & cl){return !classify_circle(cl);});
@@ -116,7 +117,7 @@ namespace turtlelib {
                     // compute eigenvalues and eigenvectors of Q
                     arma::vec eigval; // these are in ascending order
                     arma::Mat<double> eigvec;
-                    arma::eig_sym(eigval, eigvec, A);
+                    arma::eig_sym(eigval, eigvec, Q);
                     // find minimum positive eigenvalue
                     for (arma::uword i = 0; i < eigval.n_elem; i++) {
                         if (eigval(i) > 0.0) {
@@ -161,7 +162,7 @@ namespace turtlelib {
         auto mean = arma::mean(angles);
         auto std = arma::stddev(angles);
         // reject if mean and std are off
-        return (std < 0.15) && (mean >= 1.57 && mean <= 2.36);
+        return (std < 0.25) && (mean >= 1.07 && mean <= 2.86);
 
     }
 }

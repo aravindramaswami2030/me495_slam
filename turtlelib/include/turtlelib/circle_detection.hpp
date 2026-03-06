@@ -10,7 +10,7 @@ namespace turtlelib {
 
     constexpr double min_cluster_width = 0.03;
 
-    std::vector<std::vector<Point2D>> cluster(const std::vector<double> & range, const std::vector<double> & bearing, double threshold);
+    std::vector<std::vector<Point2D>> cluster(const std::vector<float> & range, double angle_min, double angle_increment, double threshold);
 
     std::vector<std::vector<double>> fit_circle(const std::vector<std::vector<Point2D>> & clusters);
 
