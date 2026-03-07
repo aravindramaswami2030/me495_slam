@@ -13,8 +13,8 @@
 ///
 /// @section PUBLISHES:
 ///   odom_topic (nav_msgs::msg::Odometry): Odometry message containing
-///       estimated robot pose and twist. It is in the frame of odom_id. 
-///   path_topic (nav_msgs::msg::Path): Robot path. It is in the frame of odom_id. 
+///       estimated robot pose and twist. It is in the frame of odom_id.
+///   path_topic (nav_msgs::msg::Path): Robot path. It is in the frame of odom_id.
 ///   tf_broadcaster (tf2_ros::TransformBroadcaster): Publishes transform between
 ///       odom_id and body_id frames.
 ///
@@ -153,7 +153,7 @@ private:
     odom_robot_path.push_back(odom_pose);
     odom_robot_path_msg.poses = odom_robot_path;
     odom_robot_path_msg.header.stamp = msg->header.stamp;
-    odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
+    odom_robot_path_publisher_->publish(odom_robot_path_msg);
   }
 
   void initial_pose_callback(

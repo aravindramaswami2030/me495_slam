@@ -48,11 +48,11 @@ public:
   ///
   /// Initializes ROS parameters, publishers, subscribers, services
   Slam()
-  : Node("slam"), 
-  dd_robot(0.0, 0.0), 
-  slam_dd_robot(0.0, 0.0),
-  ekf(10, arma::Mat<double>(3, 3, arma::fill::eye) * 0.01, 
-  arma::Mat<double>(2, 2, arma::fill::eye) * 0.01)
+  : Node("slam"),
+    dd_robot(0.0, 0.0),
+    slam_dd_robot(0.0, 0.0),
+    ekf(10, arma::Mat<double>(3, 3, arma::fill::eye) * 0.01,
+      arma::Mat<double>(2, 2, arma::fill::eye) * 0.01)
   {
     // get all ros parameters
     wheel_left = declare_parameter<std::string>("wheel_left", "-1");
@@ -75,13 +75,15 @@ public:
     // setup publishers and subscribers
     joint_states_subscriber_ = create_subscription<sensor_msgs::msg::JointState>("joint_states", 10,
       std::bind(&Slam::joint_callback, this, std::placeholders::_1));
-    fake_sensor_subscriber_ = create_subscription<visualization_msgs::msg::MarkerArray>("/fake_sensor", 10,
+    fake_sensor_subscriber_ =
+      create_subscription<visualization_msgs::msg::MarkerArray>("/fake_sensor", 10,
         std::bind(&Slam::sensor_callback, this, std::placeholders::_1));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
     marker_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("slam_obstacles", 10);
     dd_robot = turtlelib::DiffDrive(track_width, radius);
     slam_dd_robot = turtlelib::DiffDrive(track_width, radius);
-    }
+  }
+
 private:
   std::string wheel_left;
   std::string wheel_right;
@@ -106,32 +108,35 @@ private:
     (void) dd_robot.forward_kinematics(current_wheel_pos);
   }
 
-  void sensor_callback(const visualization_msgs::msg::MarkerArray::SharedPtr msg) {
+  void sensor_callback(const visualization_msgs::msg::MarkerArray::SharedPtr msg)
+  {
     // compute twist from odometry data
     auto twist = slam_dd_robot.forward_kinematics(current_wheel_pos);
     ekf.predict(twist);
     // loop through measurements and perform the ekf predict and update steps
     for (const auto & marker : msg->markers) {
-        int id = marker.id;
-        double x = marker.pose.position.x;
-        double y = marker.pose.position.y;
-        int action = marker.action;
-        if (action != visualization_msgs::msg::Marker::DELETE) {
-          auto r = std::sqrt(x*x + y*y);
-          auto b = std::atan2(y,x);
-          ekf.update(r, b, id);
-        }
+      int id = marker.id;
+      double x = marker.pose.position.x;
+      double y = marker.pose.position.y;
+      int action = marker.action;
+      if (action != visualization_msgs::msg::Marker::DELETE) {
+        auto r = std::sqrt(x * x + y * y);
+        auto b = std::atan2(y, x);
+        ekf.update(r, b, id);
+      }
     }
     auto state = ekf.state_estimate();
-    slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1), state(2)));
+    slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1),
+      state(2)));
     // publish a transform from map to odom to incorporate the ekf updates
     auto T_mb = turtlelib::Transform2D(turtlelib::Vector2D(state(1), state(2)), state(0));
-    auto T_ob = turtlelib::Transform2D(turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y), dd_robot.robot_configuration().theta);
+    auto T_ob = turtlelib::Transform2D(turtlelib::Vector2D(dd_robot.robot_configuration().x,
+      dd_robot.robot_configuration().y), dd_robot.robot_configuration().theta);
     auto T_mo = T_mb * T_ob.inv();
     tf2::Quaternion q;
     q.setRPY(0, 0, T_mo.rotation());
     geometry_msgs::msg::TransformStamped t;
-    t.header.stamp = get_clock() -> now();
+    t.header.stamp = get_clock()->now();
     t.header.frame_id = "map";
     t.child_frame_id = "odom";
     t.transform.translation.x = T_mo.translation().x;
@@ -149,34 +154,34 @@ private:
       return;
     }
     // publish the updated markers as green
-    for (arma::uword i = 0; i+1 < landmarks.n_rows; i+=2) {
-        visualization_msgs::msg::Marker marker;
-        marker.header.frame_id = "map";
-        marker.header.stamp = this->get_clock()->now();
+    for (arma::uword i = 0; i + 1 < landmarks.n_rows; i += 2) {
+      visualization_msgs::msg::Marker marker;
+      marker.header.frame_id = "map";
+      marker.header.stamp = this->get_clock()->now();
 
-        marker.ns = "slam_landmarks";
-        marker.id = id++;
-        marker.type = visualization_msgs::msg::Marker::CYLINDER;
-        marker.action = visualization_msgs::msg::Marker::ADD;
+      marker.ns = "slam_landmarks";
+      marker.id = id++;
+      marker.type = visualization_msgs::msg::Marker::CYLINDER;
+      marker.action = visualization_msgs::msg::Marker::ADD;
 
-        marker.pose.position.x = landmarks(i);;
-        marker.pose.position.y = landmarks(i + 1);
-        marker.pose.position.z = 0.125;
+      marker.pose.position.x = landmarks(i);
+      marker.pose.position.y = landmarks(i + 1);
+      marker.pose.position.z = 0.125;
 
-        marker.pose.orientation.x = 0.0;
-        marker.pose.orientation.y = 0.0;
-        marker.pose.orientation.z = 0.0;
-        marker.pose.orientation.w = 1.0;
+      marker.pose.orientation.x = 0.0;
+      marker.pose.orientation.y = 0.0;
+      marker.pose.orientation.z = 0.0;
+      marker.pose.orientation.w = 1.0;
 
-        marker.scale.x = 2.0 * obstacle_radius; 
-        marker.scale.y = 2.0 * obstacle_radius;
-        marker.scale.z = 0.25;   
+      marker.scale.x = 2.0 * obstacle_radius;
+      marker.scale.y = 2.0 * obstacle_radius;
+      marker.scale.z = 0.25;
 
-        marker.color.r = 0.0;
-        marker.color.g = 1.0;
-        marker.color.b = 0.0;
-        marker.color.a = 1.0;
-        marker_array.markers.push_back(marker);
+      marker.color.r = 0.0;
+      marker.color.g = 1.0;
+      marker.color.b = 0.0;
+      marker.color.a = 1.0;
+      marker_array.markers.push_back(marker);
     }
     marker_pub_->publish(marker_array);
   }
@@ -189,4 +194,3 @@ int main(int argc, char * argv[])
   rclcpp::shutdown();
   return 0;
 }
-
