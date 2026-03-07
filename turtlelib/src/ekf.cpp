@@ -45,14 +45,27 @@ namespace turtlelib {
 
     void EKFSLAM::update (double range, double bearing, int landmark_id) {
         // this is based on slam.pdf eq 23 - 28
-        // check for new landmark
-        auto j = find_landmark(landmark_id);
-        // found a new landmark, must initialize it into the state vector
-        if (j == -1) {
-            initialize_landmark(landmark_id, range, bearing);
+        int j;
+        // perform data association (if landmark_id is -1, assumed for all random measurements)
+        if (landmark_id == -1) {
+            j = associate_measurement(range, bearing);
+            if (j == -1){
+                int new_id = landmark_ids.size() + 1;
+                initialize_landmark(new_id, range, bearing);
+                j = landmark_ids.size();
+            }
         }
-        // find index of landmark (starting from 1), so 1st landmark, 2nd,  ... 
-        j = find_landmark(landmark_id);
+        // rest of the code performs normally (since data association just updates this)
+        else {
+            // check for new landmark
+            j = find_landmark(landmark_id);
+            // found a new landmark, must initialize it into the state vector
+            if (j == -1) {
+                initialize_landmark(landmark_id, range, bearing);
+            }
+            // find index of landmark (starting from 1), so 1st landmark, 2nd,  ... 
+            j = find_landmark(landmark_id);
+        }
         // update H 
         H_j(j);
         // compute theoretical measurement to this landmark
@@ -178,6 +191,42 @@ namespace turtlelib {
         x(new_landmark_index) = mx;
         x(new_landmark_index + 1) = my;
         new_landmark_index += 2;
+    }
+
+    int EKFSLAM::associate_measurement(double range, double bearing) {
+        auto z_i = arma::vec (2);
+        z_i(0) = range;
+        z_i(1) = bearing;
+        auto d_min = std::numeric_limits<double>::infinity();
+        auto l_min = -1;
+        for (size_t i = 1; i <= landmark_ids.size(); i++) {
+            auto H_k = H_j(i);
+            //std::cout << H_k << std::endl;
+            auto psi_k = H_k * sigma * arma::trans(H_k) + R;
+            //std::cout << psi_k << std::endl;
+            if (!psi_k.is_finite()) {
+                continue;
+            }
+            auto z_hat_k = h(i);
+            arma::vec diff = z_i - z_hat_k;
+            diff(1) = normalize_angle(diff(1));
+            arma::vec solved;
+            if (!arma::solve(solved, psi_k, diff)) {
+                continue;
+            }
+            auto d_k = arma::as_scalar(diff.t() * solved);
+            //std::cout << d_k << std::endl;
+            // check if this distance is the minimum
+            if (d_k < d_min) {
+                d_min = d_k;
+                l_min = static_cast<int>(i);
+            }
+        }
+        // within threshold, we return the closest landmark index
+        if (d_min < assoc_threshold){
+            return l_min;
+        }
+        return -1;
     }
 
 }

@@ -70,6 +70,8 @@ namespace turtlelib {
             const int N; // maximum number of landmarks
 
             int new_landmark_index; // index of currently empty landmark spot
+
+            const double assoc_threshold = 5.99; // chi square threshold
             
             arma::vec x; // combined state and landmark estimate
             
@@ -100,6 +102,8 @@ namespace turtlelib {
             void initialize_landmark(int landmark_id, double range, double bearing);
 
             int find_landmark(int j) const;
+
+            int associate_measurement(double range, double bearing);
     
     };
 }

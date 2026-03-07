@@ -73,7 +73,7 @@ private:
     auto clusters = turtlelib::cluster(distances, angles, 0.05);
     auto circles = turtlelib::fit_circle(clusters);
     auto marker_array = visualization_msgs::msg::MarkerArray();
-
+    
     // publish clusters
     visualization_msgs::msg::MarkerArray marker_array1;
     for (size_t i = 0; i < clusters.size(); i++) {

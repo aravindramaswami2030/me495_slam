@@ -60,6 +60,7 @@ public:
     radius = declare_parameter<double>("wheel_radius", -11.0);
     track_width = declare_parameter<double>("track_width", -11.0);
     obstacle_radius = declare_parameter<double>("obstacles.r", 0.038);
+    sensor_topic = declare_parameter<std::string>("sensor_topic", "/fake_sensor");
     N = declare_parameter<int>("max_landmarks", 10);
     if ((radius == -11.0) || (track_width == -11.0) || (wheel_left == "-1") ||
       (wheel_right == "-1"))
@@ -75,7 +76,7 @@ public:
     // setup publishers and subscribers
     joint_states_subscriber_ = create_subscription<sensor_msgs::msg::JointState>("joint_states", 10,
       std::bind(&Slam::joint_callback, this, std::placeholders::_1));
-    fake_sensor_subscriber_ = create_subscription<visualization_msgs::msg::MarkerArray>("/fake_sensor", 10,
+    fake_sensor_subscriber_ = create_subscription<visualization_msgs::msg::MarkerArray>(sensor_topic, 10,
         std::bind(&Slam::sensor_callback, this, std::placeholders::_1));
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
     marker_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("slam_obstacles", 10);
@@ -88,6 +89,7 @@ private:
   double radius;
   double track_width;
   double obstacle_radius;
+  std::string sensor_topic;
   int N;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_states_subscriber_;
   rclcpp::Subscription<visualization_msgs::msg::MarkerArray>::SharedPtr fake_sensor_subscriber_;
@@ -112,9 +114,13 @@ private:
     ekf.predict(twist);
     // loop through measurements and perform the ekf predict and update steps
     for (const auto & marker : msg->markers) {
-        int id = marker.id;
+        int id = -1;
         double x = marker.pose.position.x;
         double y = marker.pose.position.y;
+        // skip measurements where x = 0, y = 0 (since robot starts here)
+        if (abs(x - 0.0) <= 1e-12 && abs(y - 0.0) <= 1e-12){
+          continue;
+        }
         int action = marker.action;
         if (action != visualization_msgs::msg::Marker::DELETE) {
           auto r = std::sqrt(x*x + y*y);
@@ -124,6 +130,7 @@ private:
     }
     auto state = ekf.state_estimate();
     slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1), state(2)));
+    
     // publish a transform from map to odom to incorporate the ekf updates
     auto T_mb = turtlelib::Transform2D(turtlelib::Vector2D(state(1), state(2)), state(0));
     auto T_ob = turtlelib::Transform2D(turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y), dd_robot.robot_configuration().theta);
@@ -179,6 +186,7 @@ private:
         marker_array.markers.push_back(marker);
     }
     marker_pub_->publish(marker_array);
+    
   }
 };
 /// \brief Entry point for the NuSimulator ROS2 node
