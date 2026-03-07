@@ -134,7 +134,7 @@ namespace turtlelib {
             auto b = -A(2)/(2*A(0)) + y_mean;
             auto R = (A(1)*A(1) + A(3)*A(3) - 4*A(0)*A(3))/(4*A(0)*A(0));
             // reject clusters that are too big in radius (helps avoid detecting the boundaries)
-            if (abs(R - 0.038) >= 0.05){
+            if (abs(R - 0.038) >= 0.1*0.038){
                 continue;
             }
             // append it to the list of circles
