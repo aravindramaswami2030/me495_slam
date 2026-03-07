@@ -114,19 +114,22 @@ private:
     ekf.predict(twist);
     // loop through measurements and perform the ekf predict and update steps
     for (const auto & marker : msg->markers) {
-        int id = -1;
-        double x = marker.pose.position.x;
-        double y = marker.pose.position.y;
-        // skip measurements where x = 0, y = 0 (since robot starts here)
-        if (abs(x - 0.0) <= 1e-12 && abs(y - 0.0) <= 1e-12){
-          continue;
-        }
-        int action = marker.action;
-        if (action != visualization_msgs::msg::Marker::DELETE) {
-          auto r = std::sqrt(x*x + y*y);
-          auto b = std::atan2(y,x);
-          ekf.update(r, b, id);
-        }
+      int id = -1;
+      if (sensor_topic == "/fake_sensor"){
+        id = marker.id;
+      }
+      double x = marker.pose.position.x;
+      double y = marker.pose.position.y;
+      // skip measurements where x = 0, y = 0 (since robot starts here)
+      if (abs(x - 0.0) <= 1e-12 && abs(y - 0.0) <= 1e-12){
+        continue;
+      }
+      int action = marker.action;
+      if (action != visualization_msgs::msg::Marker::DELETE) {
+        auto r = std::sqrt(x*x + y*y);
+        auto b = std::atan2(y,x);
+        ekf.update(r, b, id);
+      }
     }
     auto state = ekf.state_estimate();
     slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1), state(2)));
