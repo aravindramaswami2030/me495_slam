@@ -82,6 +82,10 @@ public:
     marker_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("slam_obstacles", 10);
     dd_robot = turtlelib::DiffDrive(track_width, radius);
     slam_dd_robot = turtlelib::DiffDrive(track_width, radius);
+    // setup publishing the slam robot path
+    odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>("slam_path", 10);
+    odom_robot_path_msg = nav_msgs::msg::Path();
+    odom_robot_path_msg.header.frame_id = "map";
     }
 private:
   std::string wheel_left;
@@ -99,6 +103,9 @@ private:
   turtlelib::DiffDrive slam_dd_robot;
   turtlelib::WheelPosition current_wheel_pos;
   turtlelib::EKFSLAM ekf;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr odom_robot_path_publisher_;
+  nav_msgs::msg::Path odom_robot_path_msg;
+  std::vector<geometry_msgs::msg::PoseStamped> odom_robot_path;
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
@@ -189,6 +196,18 @@ private:
         marker_array.markers.push_back(marker);
     }
     marker_pub_->publish(marker_array);
+    // publish the robot path
+    geometry_msgs::msg::PoseStamped odom_pose;
+    odom_pose.header.stamp = t.header.stamp;
+    odom_pose.header.frame_id = "map";
+    odom_pose.pose.position.x = T_mb.translation().x;
+    odom_pose.pose.position.y = T_mb.translation().y;
+    q.setRPY(0, 0, T_mb.rotation());
+    odom_pose.pose.orientation = tf2::toMsg(q);
+    odom_robot_path.push_back(odom_pose);
+    odom_robot_path_msg.poses = odom_robot_path;
+    odom_robot_path_msg.header.stamp = t.header.stamp;
+    odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
     
   }
 };

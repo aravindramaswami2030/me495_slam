@@ -62,9 +62,9 @@ namespace turtlelib {
             // found a new landmark, must initialize it into the state vector
             if (j == -1) {
                 initialize_landmark(landmark_id, range, bearing);
+                // find index of landmark (starting from 1), so 1st landmark, 2nd,  ... 
+                j = find_landmark(landmark_id);
             }
-            // find index of landmark (starting from 1), so 1st landmark, 2nd,  ... 
-            j = find_landmark(landmark_id);
         }
         // update H 
         H_j(j);
@@ -176,6 +176,7 @@ namespace turtlelib {
     };
 
     int EKFSLAM::find_landmark(int landmark_id) const {
+        // find landmark index (j) given a landmark id (which can be anything)
         for (unsigned int i = 0; i < landmark_ids.size(); i++) {
             if (landmark_ids.at(i) == landmark_id) {
                 return i + 1;
@@ -201,9 +202,7 @@ namespace turtlelib {
         auto l_min = -1;
         for (size_t i = 1; i <= landmark_ids.size(); i++) {
             auto H_k = H_j(i);
-            //std::cout << H_k << std::endl;
             auto psi_k = H_k * sigma * arma::trans(H_k) + R;
-            //std::cout << psi_k << std::endl;
             if (!psi_k.is_finite()) {
                 continue;
             }
@@ -215,8 +214,6 @@ namespace turtlelib {
                 continue;
             }
             auto d_k = arma::as_scalar(diff.t() * solved);
-            //std::cout << d_k << std::endl;
-            // check if this distance is the minimum
             if (d_k < d_min) {
                 d_min = d_k;
                 l_min = static_cast<int>(i);
@@ -226,6 +223,7 @@ namespace turtlelib {
         if (d_min < assoc_threshold){
             return l_min;
         }
+        // return -1 if we have to initialze a new landmark
         return -1;
     }
 
