@@ -1,0 +1,26 @@
+<launch>
+    <arg name="rviz_config_file" default="config/slam.rviz"/>
+
+    <node pkg="teleop_twist_keyboard" exec="teleop_twist_keyboard" output="screen" launch-prefix="xterm -e"/>
+
+    <node pkg="nusim" exec="nusim" name="nuwalls">
+        <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+        <param from="$(find-pkg-share nusim)/config/basic_world.yaml"/>
+        <param from="$(find-pkg-share nusim)/config/sensor.yaml"/>
+        <param name="draw_only" value="true"/>
+    </node>
+
+    <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+        <arg name="use_rviz" value="false"/>
+        <arg name="color" value="blue"/>
+    </include>
+    <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+        <arg name="use_rviz" value="false"/>
+        <arg name="color" value="green"/>
+    </include>        
+
+    <node pkg="tf2_ros" exec="static_transform_publisher" args="--x 0 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id map"/>
+
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuslam)/$(var rviz_config_file)" if="$(eval '\'$(var use_rviz)\'==\'true\'')"/>
+
+</launch>

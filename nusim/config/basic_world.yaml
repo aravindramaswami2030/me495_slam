@@ -14,4 +14,3 @@
     obstacles.x: [ 0.8, -0.8,  0.0,  0.4, -0.2 ]
     obstacles.y: [ 0.0,  0.0,  0.8, -0.6, -0.75 ]
     obstacles.r: 0.038
-    draw_only: false
