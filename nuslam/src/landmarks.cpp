@@ -42,8 +42,20 @@ public:
     max_laser_range = declare_parameter("laser_max_range", 3.5);
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
+    use_sim = declare_parameter<bool>("use_sim", true);
+    if (use_sim){
+      laser_frame = "red/base_scan";
+      robot_frame = "red/base_footprint";
+    }
+    else {
+      laser_frame = "green/base_scan";
+      robot_frame = "green/base_footprint";
+    }
     // setup publishers and subscribers
-    lidar_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>("lidar", 10,
+    rclcpp::QoS qos(10);
+    qos.reliability(RMW_QOS_POLICY_RELIABILITY_BEST_EFFORT);
+    qos.durability(RMW_QOS_POLICY_DURABILITY_VOLATILE);
+    lidar_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>("lidar", qos,
       std::bind(&Landmarks::lidar_callback, this, std::placeholders::_1));
     marker_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("lidar_obstacles", 10);
     marker_pub_1 = create_publisher<visualization_msgs::msg::MarkerArray>("lidar_clusters", 10);
@@ -51,6 +63,9 @@ public:
 private:
   double min_laser_range;
   double max_laser_range;
+  bool use_sim;
+  std::string laser_frame;
+  std::string robot_frame;
   std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
   std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr lidar_subscriber_;
@@ -65,20 +80,23 @@ private:
     auto angles = std::vector<float>();
     for (size_t i = 0; i < msg -> ranges.size(); i++){
       auto angle = msg ->angle_min + i*msg -> angle_increment;
-      if ((msg -> ranges.at(i) >= min_laser_range) || (msg -> ranges.at(i) <= max_laser_range)){
+      if ((msg -> ranges.at(i) >= min_laser_range) && (msg -> ranges.at(i) <= max_laser_range)){
         distances.push_back(msg -> ranges.at(i));
         angles.push_back(angle);
       }
     }
+    RCLCPP_INFO_STREAM(get_logger(), distances.size());
     auto clusters = turtlelib::cluster(distances, angles, 0.05);
+    RCLCPP_INFO_STREAM(get_logger(), clusters.size());
     auto circles = turtlelib::fit_circle(clusters);
+    RCLCPP_INFO_STREAM(get_logger(), circles.size());
     auto marker_array = visualization_msgs::msg::MarkerArray();
     
     // publish clusters
     visualization_msgs::msg::MarkerArray marker_array1;
     for (size_t i = 0; i < clusters.size(); i++) {
         visualization_msgs::msg::Marker marker;
-        marker.header.frame_id = "red/base_scan";
+        marker.header.frame_id = laser_frame;
         marker.header.stamp = msg -> header.stamp;
         marker.ns = "lidar_clusters";
         marker.id = i;
@@ -116,7 +134,7 @@ private:
     
     for (size_t i = 0; i < circles.size(); i++) {
         visualization_msgs::msg::Marker marker;
-        marker.header.frame_id = "red/base_footprint";
+        marker.header.frame_id = robot_frame;
         marker.header.stamp = msg->header.stamp;
         marker.ns = "lidar_landmarks";
         marker.id = i;
@@ -125,12 +143,12 @@ private:
         // convert mesages to robot frame (that is what relative measurements are defined from)
         try {
           auto input_pose = geometry_msgs::msg::PointStamped();
-          input_pose.header.frame_id = "red/base_scan";
-          input_pose.header.stamp = rclcpp::Time(0);
+          input_pose.header.frame_id = laser_frame;
+          input_pose.header.stamp = msg->header.stamp;
           input_pose.point.x = circles.at(i).at(0);
           input_pose.point.y = circles.at(i).at(1);
           input_pose.point.z = 0.0;
-          auto output_pose = tf_buffer_->transform(input_pose, "red/base_footprint");
+          auto output_pose = tf_buffer_->transform(input_pose, robot_frame);
           marker.pose.position.x = output_pose.point.x;
           marker.pose.position.y = output_pose.point.y;
           marker.pose.position.z = 0.125;

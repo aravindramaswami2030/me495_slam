@@ -17,7 +17,8 @@ namespace turtlelib {
     A_rhs(2*N + 3, 2*N + 3, arma::fill::zeros),
     I(2*N + 3, 2*N + 3, arma::fill::eye),
     H(2, 2*N + 3, arma::fill::zeros)
-    {
+    {   
+        sigma.submat(0,0,2,2) = arma::eye<arma::mat>(3, 3) * 1e-3;
         sigma.submat(3,3, 2*N+2, 2*N+2) = arma::eye<arma::mat>(2*N, 2*N) * 1e6;
         Q.submat(0,0,2,2) = Q_init;
         landmark_ids.clear();
@@ -50,9 +51,13 @@ namespace turtlelib {
         if (landmark_id == -1) {
             j = associate_measurement(range, bearing);
             if (j == -1){
+                if (static_cast<int>(landmark_ids.size()) >= N) {
+                    return;
+                }
                 int new_id = landmark_ids.size() + 1;
                 initialize_landmark(new_id, range, bearing);
                 j = landmark_ids.size();
+                return;
             }
         }
         // rest of the code performs normally (since data association just updates this)
@@ -189,6 +194,24 @@ namespace turtlelib {
         auto mx = x(1) + range * std::cos(bearing + x(0));
         auto my = x(2) + range * std::sin(bearing + x(0));
         landmark_ids.push_back(landmark_id);
+        int j = landmark_ids.size();
+        // initialize new landmark covariance
+        auto Gx = arma::Mat<double>(2,3, arma::fill::zeros);
+        Gx(0,0) = -range*std::sin(x(0) + bearing);
+        Gx(1,0) = range*std::cos(x(0) + bearing);
+        Gx(0,1) = 1;
+        Gx(1,2) = 1;
+        auto Gz = arma::Mat<double>{{std::cos(x(0) + bearing), -range*std::sin(x(0) + bearing)},
+                                    {std::sin(x(0) + bearing), range*std::cos(x(0) + bearing)}};
+
+        arma::mat P_xl = sigma.cols(0,2) * Gx.t();
+        arma::mat P_rr = sigma.submat(0,0,2,2);
+        arma::mat P_ll = Gx * P_rr * Gx.t() + Gz * R * Gz.t();
+        int idx = 2*j + 1;
+        sigma.submat(0, idx, sigma.n_rows-1, idx+1) = P_xl;
+        sigma.submat(idx, 0, idx+1, sigma.n_cols-1) = P_xl.t();
+        sigma.submat(idx, idx, idx+1, idx+1) = P_ll;
+        
         x(new_landmark_index) = mx;
         x(new_landmark_index + 1) = my;
         new_landmark_index += 2;

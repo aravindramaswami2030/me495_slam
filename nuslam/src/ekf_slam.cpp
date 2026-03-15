@@ -25,7 +25,8 @@
 #include <vector>
 #include <stdexcept>
 #include <cmath>
-#include "armadillo"
+// #include "armadillo"
+
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "nav_msgs/msg/odometry.hpp"
@@ -51,7 +52,7 @@ public:
   : Node("slam"), 
   dd_robot(0.0, 0.0), 
   slam_dd_robot(0.0, 0.0),
-  ekf(10, arma::Mat<double>(3, 3, arma::fill::eye) * 0.01, 
+  ekf(8, arma::Mat<double>(3, 3, arma::fill::eye) * 0.01, 
   arma::Mat<double>(2, 2, arma::fill::eye) * 0.01)
   {
     // get all ros parameters
@@ -61,7 +62,7 @@ public:
     track_width = declare_parameter<double>("track_width", -11.0);
     obstacle_radius = declare_parameter<double>("obstacles.r", 0.038);
     sensor_topic = declare_parameter<std::string>("sensor_topic", "/fake_sensor");
-    N = declare_parameter<int>("max_landmarks", 10);
+    N = declare_parameter<int>("max_landmarks", 4);
     if ((radius == -11.0) || (track_width == -11.0) || (wheel_left == "-1") ||
       (wheel_right == "-1"))
     {
@@ -86,7 +87,14 @@ public:
     odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>("slam_path", 10);
     odom_robot_path_msg = nav_msgs::msg::Path();
     odom_robot_path_msg.header.frame_id = "map";
-    }
+    // initialize ekf estimate
+    ekf_est.header.stamp = now();
+    ekf_est.child_frame_id = "odom";
+    ekf_est.header.frame_id = "map";
+    // setup timer to publish
+    path_timer = create_timer(0.25s,  std::bind(&Slam::path_timer_cb, this));
+    ekf_timer = create_timer(0.01s,  std::bind(&Slam::ekf_timer_cb, this));
+  }
 private:
   std::string wheel_left;
   std::string wheel_right;
@@ -106,6 +114,18 @@ private:
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr odom_robot_path_publisher_;
   nav_msgs::msg::Path odom_robot_path_msg;
   std::vector<geometry_msgs::msg::PoseStamped> odom_robot_path;
+  rclcpp::TimerBase::SharedPtr path_timer;
+  rclcpp::TimerBase::SharedPtr ekf_timer;
+  geometry_msgs::msg::TransformStamped ekf_est;
+
+  void ekf_timer_cb(){
+    ekf_est.header.stamp = now();
+    tf_broadcaster_->sendTransform(ekf_est);
+  }
+
+  void path_timer_cb() {
+    odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
+  }
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
@@ -140,25 +160,23 @@ private:
     }
     auto state = ekf.state_estimate();
     slam_dd_robot.reset_robot_configuration(turtlelib::RobotConfiguration(state(0), state(1), state(2)));
-    
+    if(msg->markers.size() == 0){
+      return;
+    }
     // publish a transform from map to odom to incorporate the ekf updates
     auto T_mb = turtlelib::Transform2D(turtlelib::Vector2D(state(1), state(2)), state(0));
     auto T_ob = turtlelib::Transform2D(turtlelib::Vector2D(dd_robot.robot_configuration().x, dd_robot.robot_configuration().y), dd_robot.robot_configuration().theta);
     auto T_mo = T_mb * T_ob.inv();
     tf2::Quaternion q;
     q.setRPY(0, 0, T_mo.rotation());
-    geometry_msgs::msg::TransformStamped t;
-    t.header.stamp = get_clock() -> now();
-    t.header.frame_id = "map";
-    t.child_frame_id = "odom";
-    t.transform.translation.x = T_mo.translation().x;
-    t.transform.translation.y = T_mo.translation().y;
-    t.transform.translation.z = 0.0;
-    t.transform.rotation.x = q.x();
-    t.transform.rotation.y = q.y();
-    t.transform.rotation.z = q.z();
-    t.transform.rotation.w = q.w();
-    tf_broadcaster_->sendTransform(t);
+    ekf_est.header.stamp = msg ->markers.at(0).header.stamp;
+    ekf_est.transform.translation.x = T_mo.translation().x;
+    ekf_est.transform.translation.y = T_mo.translation().y;
+    ekf_est.transform.translation.z = 0.0;
+    ekf_est.transform.rotation.x = q.x();
+    ekf_est.transform.rotation.y = q.y();
+    ekf_est.transform.rotation.z = q.z();
+    ekf_est.transform.rotation.w = q.w();
     visualization_msgs::msg::MarkerArray marker_array;
     int id = 0;
     auto landmarks = ekf.landmarks();
@@ -169,7 +187,7 @@ private:
     for (arma::uword i = 0; i+1 < landmarks.n_rows; i+=2) {
         visualization_msgs::msg::Marker marker;
         marker.header.frame_id = "map";
-        marker.header.stamp = this->get_clock()->now();
+        marker.header.stamp = msg ->markers.at(0).header.stamp;
 
         marker.ns = "slam_landmarks";
         marker.id = id++;
@@ -198,7 +216,7 @@ private:
     marker_pub_->publish(marker_array);
     // publish the robot path
     geometry_msgs::msg::PoseStamped odom_pose;
-    odom_pose.header.stamp = t.header.stamp;
+    odom_pose.header.stamp = ekf_est.header.stamp;
     odom_pose.header.frame_id = "map";
     odom_pose.pose.position.x = T_mb.translation().x;
     odom_pose.pose.position.y = T_mb.translation().y;
@@ -206,9 +224,7 @@ private:
     odom_pose.pose.orientation = tf2::toMsg(q);
     odom_robot_path.push_back(odom_pose);
     odom_robot_path_msg.poses = odom_robot_path;
-    odom_robot_path_msg.header.stamp = t.header.stamp;
-    odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
-    
+    odom_robot_path_msg.header.stamp = ekf_est.header.stamp;
   }
 };
 /// \brief Entry point for the NuSimulator ROS2 node

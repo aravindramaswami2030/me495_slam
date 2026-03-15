@@ -116,7 +116,7 @@ public:
     laser_samples = declare_parameter("laser_samples", 360);
     laser_resolution = declare_parameter("laser_resolution", 1.0);
     noise_level = declare_parameter("laser_noise", 0.15);
-    draw_only = declare_parameter("draw_only", "false");
+    draw_only = declare_parameter("draw_only", false);
 
     // set QoS profile to transient local
     rclcpp::QoS qos(rclcpp::KeepLast(1));
@@ -137,7 +137,7 @@ public:
     draw_walls();
     // publish obstacles
     draw_obstacles();
-    if (draw_only == "false"){
+    if (!draw_only){
       // setup true robot pose
       gt_pose.header.frame_id = "nusim/world";
       gt_pose.header.stamp = get_clock()->now();
@@ -200,7 +200,7 @@ private:
   double laser_samples;
   double laser_resolution;
   double noise_level;
-  std::string draw_only;
+  bool draw_only;
   // initialize random number generators
   unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
   std::mt19937 generator = std::mt19937(seed);

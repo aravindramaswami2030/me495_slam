@@ -11,7 +11,10 @@
         <param name="sensor_topic" value="lidar_obstacles"/>
     </node>
 
-    <node pkg="nuslam" exec="landmarks" output="screen"/>
+    <node pkg="nuslam" exec="landmarks" output="screen">
+        <remap from="lidar" to="/scan"/>
+        <param name="use_sim" value="false"/>
+    </node>
 
     <node pkg="nuturtle_control" exec="odometry" name="blue_odometry">
         <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>

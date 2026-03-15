@@ -79,6 +79,8 @@ private:
   double motor_cmd_max;
   double prev_left = 0.0;
   double prev_right = 0.0;
+  double first_left = 0.0;
+  double first_right = 0.0;
   rclcpp::Time curr_time;
   bool first_joint_state = true;
   turtlelib::DiffDrive dd_robot;
@@ -111,6 +113,8 @@ private:
       prev_left = msg->left_encoder;
       prev_right = msg->right_encoder;
       first_joint_state = false;
+      first_left = msg -> left_encoder;
+      first_right = msg -> right_encoder;
       return;
     }
     auto dt = (rclcpp::Time(msg->stamp) - curr_time).seconds();
@@ -124,8 +128,8 @@ private:
     auto js = sensor_msgs::msg::JointState();
     js.header.stamp = msg->stamp;
     js.name = std::vector<std::string>{"wheel_left_joint", "wheel_right_joint"};
-    js.position = std::vector<double>{msg->left_encoder / encoder_tick_conv,
-      msg->right_encoder / encoder_tick_conv};
+    js.position = std::vector<double>{(msg->left_encoder - first_left) / encoder_tick_conv,
+      (msg->right_encoder - first_right) / encoder_tick_conv};
     js.velocity = std::vector<double>{left_vel / dt, right_vel / dt};
     joint_states_publisher_->publish(js);
     curr_time = rclcpp::Time(msg->stamp);   // update new current time with received time

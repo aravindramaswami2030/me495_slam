@@ -17,6 +17,9 @@ namespace turtlelib {
             auto y = r * std::sin(b);
             pts.push_back(Point2D(x, y));
         }
+        if (pts.empty()) {
+            return {};
+        }
         // generate the clusters
         auto clusters = std::vector<std::vector<Point2D>>();
         auto curr_cluster = std::vector<Point2D> {Point2D{pts.at(0).x, pts.at(0).y}};
@@ -52,7 +55,7 @@ namespace turtlelib {
             }
         }
         // prune clusters to remove any clusters with less than four elements
-        std::erase_if(clusters, [](const std::vector<Point2D> & cl){ return cl.size() < 4; });
+        std::erase_if(clusters, [](const std::vector<Point2D> & cl){ return cl.size() < 7; });
 
         // prune clusters to remove any non circle clusters
         std::erase_if(clusters, [&](const std::vector<Point2D> & cl){return !classify_circle(cl);});
@@ -132,9 +135,9 @@ namespace turtlelib {
             // get circle coordinates
             auto a = -A(1)/(2*A(0)) + x_mean;
             auto b = -A(2)/(2*A(0)) + y_mean;
-            auto R = (A(1)*A(1) + A(3)*A(3) - 4*A(0)*A(3))/(4*A(0)*A(0));
+            auto R = std::sqrt((A(1)*A(1) + A(2)*A(2) - 4*A(0)*A(3))/(4*A(0)*A(0)));
             // reject clusters that are too big in radius (helps avoid detecting the boundaries)
-            if (abs(R - 0.038) >= 0.1*0.038){
+            if (abs(R - 0.038) >= 0.3*0.038){
                 continue;
             }
             // append it to the list of circles
@@ -165,7 +168,7 @@ namespace turtlelib {
         auto mean = arma::mean(angles);
         auto std = arma::stddev(angles);
         // reject if mean and std are off
-        return (std < 0.25) && (mean >= 1.07 && mean <= 2.86);
+        return (std < 0.25) && (mean >= 1.0 && mean <= 2.8);
 
     }
 }
