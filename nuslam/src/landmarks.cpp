@@ -85,11 +85,8 @@ private:
         angles.push_back(angle);
       }
     }
-    RCLCPP_INFO_STREAM(get_logger(), distances.size());
     auto clusters = turtlelib::cluster(distances, angles, 0.05);
-    RCLCPP_INFO_STREAM(get_logger(), clusters.size());
     auto circles = turtlelib::fit_circle(clusters);
-    RCLCPP_INFO_STREAM(get_logger(), circles.size());
     auto marker_array = visualization_msgs::msg::MarkerArray();
     
     // publish clusters

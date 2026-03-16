@@ -8,6 +8,13 @@
 #include "vector"
 
 namespace turtlelib {
+
+    struct Candidate {
+        double range;
+        double bearing;
+        int count;
+    };
+
     class EKFSLAM {
 
         public:
@@ -104,7 +111,10 @@ namespace turtlelib {
             int find_landmark(int j) const;
 
             int associate_measurement(double range, double bearing);
-    
+
+            std::vector<Candidate> candidates;
+            const int confirm_threshold = 5;
+            const double candidate_merge_dist = 0.1;
     };
 }
 

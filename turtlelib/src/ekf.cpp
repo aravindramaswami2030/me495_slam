@@ -50,6 +50,10 @@ namespace turtlelib {
         // perform data association (if landmark_id is -1, assumed for all random measurements)
         if (landmark_id == -1) {
             j = associate_measurement(range, bearing);
+            // this is only a candidate, so don't incorporate it into the update step
+            if (j == -2) {
+                return;
+            }
             if (j == -1){
                 if (static_cast<int>(landmark_ids.size()) >= N) {
                     return;
@@ -242,12 +246,30 @@ namespace turtlelib {
                 l_min = static_cast<int>(i);
             }
         }
-        // within threshold, we return the closest landmark index
+        // return index to existing landmark if it is close enough
         if (d_min < assoc_threshold){
             return l_min;
         }
-        // return -1 if we have to initialze a new landmark
-        return -1;
+        // check if this measurement corresponds to one of our proposed candidates
+        for (auto it = candidates.begin(); it != candidates.end(); ++it) {
+            double dr = it->range - range;
+            double db = normalize_angle(it->bearing - bearing);
+            if (std::sqrt(dr*dr + db*db) < candidate_merge_dist) {
+                it->range = 0.5*(it->range + range);
+                it->bearing = normalize_angle(0.5*(it->bearing + bearing));
+                it->count++;
+                // erase the candidate since we are going to add it into the ekf state vector
+                if (it->count >= confirm_threshold) {
+                    candidates.erase(it);
+                    return -1;
+                }
+                return -2;
+            }
+        }
+
+        // create a new candidate measurement
+        candidates.push_back({range, bearing, 1});
+        return -2;
     }
 
 }

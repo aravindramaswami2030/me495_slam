@@ -97,7 +97,7 @@ public:
     init_pose_srv_ = create_service<nuturtle_control::srv::InitialPose>("initial_pose",
       std::bind(&Odometry::initial_pose_callback, this, std::placeholders::_1,
       std::placeholders::_2));
-    path_timer = create_timer(0.25s,  std::bind(&Odometry::path_timer_cb, this));
+    path_timer = create_timer(1s,  std::bind(&Odometry::path_timer_cb, this));
   }
 
 private:
@@ -159,7 +159,8 @@ private:
     tf_broadcaster_->sendTransform(t);
     // publish odometry robot path if user specified
       if (publish_path){
-        if ((path_counter % 10) == 0){
+        path_counter++;
+        if ((path_counter % 100) == 0){
           geometry_msgs::msg::PoseStamped odom_pose;
           odom_pose.header.stamp = msg->header.stamp;
           odom_pose.header.frame_id = odom_topic;
