@@ -1,17 +1,17 @@
 /// \file
-/// \brief Detects circular landmarks from lidar scans (either sim or real) and publishes clustered and fitted results as landmarks. 
+/// \brief Detects circular landmarks from lidar scans (either sim or real) and publishes clustered and fitted results as landmarks.
 ///
 /// @section PUBLISHES:
 ///   lidar_obstacles (visualization_msgs::msg::MarkerArray): Detected circular landmarks from lidar data.
 ///   lidar_clusters (visualization_msgs::msg::MarkerArray): Intermediate clustered lidar points.
 ///
 /// @section SUBSCRIBES:
-///   lidar (sensor_msgs::msg::LaserScan): Raw lidar scan data used for clustering and circle fitting. Either simulated or real data. 
+///   lidar (sensor_msgs::msg::LaserScan): Raw lidar scan data used for clustering and circle fitting. Either simulated or real data.
 ///
 /// @section PARAMETERS:
 ///   laser_min_range (double): Minimum valid lidar range.
 ///   laser_max_range (double): Maximum valid lidar range.
-///   use_sim (bool): Whether a simulation is running, or running on the real robot. 
+///   use_sim (bool): Whether a simulation is running, or running on the real robot.
 ///
 ///
 #include <chrono>

@@ -69,7 +69,9 @@ std::vector<std::vector<Point2D>> cluster(
   return clusters;
 }
 
-std::vector<std::vector<double>> fit_circle(const std::vector<std::vector<Point2D>> & clusters, double expected_radius)
+std::vector<std::vector<double>> fit_circle(
+  const std::vector<std::vector<Point2D>> & clusters,
+  double expected_radius)
 {
         // loop over each cluster (Method from this paper Ali Al-Sharadqah, Nikolai Chernov "Error analysis for circle fitting algorithms," Electronic Journal of Statistics, Electron. J. Statist. 3(none), 886-911, (2009) )
   auto circles = std::vector<std::vector<double>>();

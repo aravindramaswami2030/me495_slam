@@ -28,7 +28,7 @@ std::vector<std::vector<Point2D>> cluster(
 
 /// \brief Fits circles to clusters of 2D points. Applies an algebraic circle fitting algorithm to each cluster to estimate
 /// the center and radius of circular landmarks. Clusters that do not meet
-/// radius constraints will be rejected. 
+/// radius constraints will be rejected.
 ///
 /// \param clusters A vector of point clusters, where each cluster contains 2D points.
 /// \param expected_radius Expected radius of the circular landmarks (used for filtering) Set to 0.0 if you want to let any circle pass.
