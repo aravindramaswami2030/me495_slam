@@ -82,6 +82,9 @@ Video:
 
 The error was measured relative to the robot's starting position. 
 
+
+
+
 Slam error:
 
 x: 0.026
