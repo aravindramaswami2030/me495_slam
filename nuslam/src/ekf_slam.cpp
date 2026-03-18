@@ -1,21 +1,23 @@
 /// \file
-/// \brief Sets up combined odometry and EKF SLAM node to estimate robot pose and landmark locations.
-///
-/// @section PARAMETERS:
-///   wheel_left (std::string): Name of the left wheel joint in the robot.
-///   wheel_right (std::string): Name of the right wheel joint in the robot.
-///   wheel_radius (double): Radius of the wheels.
-///   track_width (double): Distance between wheels.
-///   obstacles.r (double): Radius of the cylindrical landmarks. Default is 0.038m.
-///   max_landmarks (int): Maximum number of landmarks maintained in the EKF state.
+/// \brief Performs EKF SLAM by combining wheel odometry and landmark observations.
 ///
 /// @section PUBLISHES:
 ///   slam_obstacles (visualization_msgs::msg::MarkerArray): Estimated landmark positions in the map frame.
-///   tf_broadcaster (tf2_ros::TransformBroadcaster): Publishes transform between map and odom frame.
+///   slam_path (nav_msgs::msg::Path): Estimated robot trajectory in the map frame.
+///   tf_broadcaster (tf2_ros::TransformBroadcaster): Transform between map and odom frames.
 ///
 /// @section SUBSCRIBES:
-///   joint_states (sensor_msgs::msg::JointState): Wheel joint states used for odometry propagation.
-///   /fake_sensor (visualization_msgs::msg::MarkerArray): Relative landmark observations used for EKF updates.
+///   joint_states (sensor_msgs::msg::JointState): Wheel encoder data for odometry propagation.
+///   sensor_topic (visualization_msgs::msg::MarkerArray): Landmark observations for EKF updates.
+///
+/// @section PARAMETERS:
+///   wheel_left (std::string): Name of the left wheel joint.
+///   wheel_right (std::string): Name of the right wheel joint.
+///   wheel_radius (double): Radius of the wheels.
+///   track_width (double): Distance between the wheels.
+///   obstacles.r (double): Expected radius of cylindrical landmarks.
+///   sensor_topic (std::string): Topic providing landmark observations.
+///   max_landmarks (int): Maximum number of landmarks tracked in the EKF.
 ///
 
 #include <chrono>
@@ -25,8 +27,7 @@
 #include <vector>
 #include <stdexcept>
 #include <cmath>
-// #include "armadillo"
-
+#include "armadillo"
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "nav_msgs/msg/odometry.hpp"
@@ -119,13 +120,13 @@ private:
   rclcpp::TimerBase::SharedPtr path_timer;
   rclcpp::TimerBase::SharedPtr ekf_timer;
   geometry_msgs::msg::TransformStamped ekf_est;
-
+  // publish ekf updates at a fixed rate (helps ensure consistentr rviz updates)
   void ekf_timer_cb()
   {
     ekf_est.header.stamp = now();
     tf_broadcaster_->sendTransform(ekf_est);
   }
-
+  // publish robot path updates at a fixed rate
   void path_timer_cb()
   {
     odom_robot_path_publisher_->publish(odom_robot_path_msg);
@@ -234,7 +235,7 @@ private:
     odom_robot_path_msg.header.stamp = ekf_est.header.stamp;
   }
 };
-/// \brief Entry point for the NuSimulator ROS2 node
+/// \brief Entry point for the Slam ROS2 node
 int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);

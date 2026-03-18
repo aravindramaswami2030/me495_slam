@@ -10,7 +10,7 @@
 ///   track_width (double): Distance between the wheels.
 ///   odom_topic (std::string): Topic name used to publish nav_msgs::msg::Odometry. Default is odom.
 ///   path_topic (std::string): Topic name used to publish nav_msgs::msg::Path. Default is odom_path.
-///
+///   publish_path (bool): Should this node publish a robot path on nav_msgs::msg::Path. Default is true
 /// @section PUBLISHES:
 ///   odom_topic (nav_msgs::msg::Odometry): Odometry message containing
 ///       estimated robot pose and twist. It is in the frame of odom_id.

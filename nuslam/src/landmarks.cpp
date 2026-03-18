@@ -1,14 +1,19 @@
 /// \file
-/// \brief Publishes landmark locations from lidar data (either simulated or real)
+/// \brief Detects circular landmarks from lidar scans (either sim or real) and publishes clustered and fitted results as landmarks. 
 ///
 /// @section PUBLISHES:
-///   slam_obstacles (visualization_msgs::msg::MarkerArray): Estimated landmark positions in the map frame.
-///   tf_broadcaster (tf2_ros::TransformBroadcaster): Publishes transform between map and odom frame.
+///   lidar_obstacles (visualization_msgs::msg::MarkerArray): Detected circular landmarks from lidar data.
+///   lidar_clusters (visualization_msgs::msg::MarkerArray): Intermediate clustered lidar points.
 ///
 /// @section SUBSCRIBES:
-///   /fake_sensor (visualization_msgs::msg::MarkerArray): Relative landmark observations used for EKF updates.
+///   lidar (sensor_msgs::msg::LaserScan): Raw lidar scan data used for clustering and circle fitting. Either simulated or real data. 
 ///
-
+/// @section PARAMETERS:
+///   laser_min_range (double): Minimum valid lidar range.
+///   laser_max_range (double): Maximum valid lidar range.
+///   use_sim (bool): Whether a simulation is running, or running on the real robot. 
+///
+///
 #include <chrono>
 #include <memory>
 #include <string>
@@ -31,7 +36,7 @@ using namespace std::chrono_literals;
 class Landmarks : public rclcpp::Node
 {
 public:
-  /// \brief Constructs the slam node
+  /// \brief Constructs the landmarks node
   ///
   /// Initializes ROS parameters, publishers, subscribers, services
   Landmarks()
@@ -174,7 +179,7 @@ private:
   }
 
 };
-/// \brief Entry point for the NuSimulator ROS2 node
+/// \brief Entry point for the landmarks ROS2 node
 int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);

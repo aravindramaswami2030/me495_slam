@@ -10,11 +10,12 @@
 namespace turtlelib
 {
 
+// represents a candidate landmark via their range and bearing measurements from the robot
 struct Candidate
 {
-  double range;
-  double bearing;
-  int count;
+  double range; // range reading from the lidar
+  double bearing; // bearing measurement from lidar
+  int count; // number of times this landmark has been seen
 };
 
 class EKFSLAM {

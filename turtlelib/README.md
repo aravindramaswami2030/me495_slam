@@ -72,17 +72,27 @@ Key Features
 
 ### `ekf.hpp`
 
-Implements and EKF-SLAM Filter for a differential drive robot
+Implements and EKF-SLAM Filter for a differential drive robot. It also implements data association for measurements without a known id (set to -1). 
 
 Key Features
-- predict() function computes a single step based on a given robot twist
+- predict() computes a single step based on a given robot twist
 - update() incorporates the sensor measurement from a landmark for prediction. It creates a new landmark if it has not previously seen this landmark. 
+- associate_measurement() determines whether an existing measurement came from an existing landmark or if it corresponds to a new measurement.
 
 Key Assumptions
 - Assumes a differential drive robot
 - Assumes 2d slam problem (robot state is [x,y,theta])
 - Assumes range and bearing sensor 
 - Assumes maximum total number of landmarks (the actual number can be smaller, but the total number of landmarks should not exceed this)
+
+### `circle_detection.hpp`
+
+Implements circle detection for a 2d lidar sensor. 
+
+Key Features
+- cluster() seperates the lidar data into discrete clusters (which are detected objects in the world)
+- classify_circle() determines whether a given cluster is a circle
+- fit_circle() fits each cluster to a circle an returns the center and radius for the circle
 
 ## Usage
 
@@ -94,3 +104,4 @@ Standard include tags are used to add these header files to cpp programs
 #include "turtlelib/se2d.hpp"
 #include "turtlelib/diff_drive.hpp"
 #include "turtlelib/ekf.hpp"
+#include "turtlelib/circle_detection.hpp"
