@@ -83,6 +83,8 @@ Video:
 The error was measured relative to the robot's starting position. 
 
 
+https://github.com/user-attachments/assets/011837b8-3606-498c-800b-1b308a42d6fb
+
 
 
 Slam error:
