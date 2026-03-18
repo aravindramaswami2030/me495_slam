@@ -13,8 +13,8 @@
 ///
 /// @section PUBLISHES:
 ///   odom_topic (nav_msgs::msg::Odometry): Odometry message containing
-///       estimated robot pose and twist. It is in the frame of odom_id. 
-///   path_topic (nav_msgs::msg::Path): Robot path. It is in the frame of odom_id. 
+///       estimated robot pose and twist. It is in the frame of odom_id.
+///   path_topic (nav_msgs::msg::Path): Robot path. It is in the frame of odom_id.
 ///   tf_broadcaster (tf2_ros::TransformBroadcaster): Publishes transform between
 ///       odom_id and body_id frames.
 ///
@@ -97,7 +97,7 @@ public:
     init_pose_srv_ = create_service<nuturtle_control::srv::InitialPose>("initial_pose",
       std::bind(&Odometry::initial_pose_callback, this, std::placeholders::_1,
       std::placeholders::_2));
-    path_timer = create_timer(1s,  std::bind(&Odometry::path_timer_cb, this));
+    path_timer = create_timer(1s, std::bind(&Odometry::path_timer_cb, this));
   }
 
 private:
@@ -122,12 +122,13 @@ private:
   std::vector<geometry_msgs::msg::PoseStamped> odom_robot_path;
   rclcpp::TimerBase::SharedPtr path_timer;
 
-  void path_timer_cb() {
-    if (publish_path){
-      odom_robot_path_publisher_ -> publish(odom_robot_path_msg);
+  void path_timer_cb()
+  {
+    if (publish_path) {
+      odom_robot_path_publisher_->publish(odom_robot_path_msg);
     }
   }
-  
+
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
     // update odom state and publish data
@@ -158,19 +159,19 @@ private:
     t.transform.rotation.w = q.w();
     tf_broadcaster_->sendTransform(t);
     // publish odometry robot path if user specified
-      if (publish_path){
-        path_counter++;
-        if ((path_counter % 100) == 0){
-          geometry_msgs::msg::PoseStamped odom_pose;
-          odom_pose.header.stamp = msg->header.stamp;
-          odom_pose.header.frame_id = odom_topic;
-          odom_pose.pose.position.x = odom_data.pose.pose.position.x;
-          odom_pose.pose.position.y = odom_data.pose.pose.position.y;
-          odom_pose.pose.orientation = odom_data.pose.pose.orientation;
-          odom_robot_path.push_back(odom_pose);
-          odom_robot_path_msg.poses = odom_robot_path;
-          odom_robot_path_msg.header.stamp = msg->header.stamp;
-        }
+    if (publish_path) {
+      path_counter++;
+      if ((path_counter % 100) == 0) {
+        geometry_msgs::msg::PoseStamped odom_pose;
+        odom_pose.header.stamp = msg->header.stamp;
+        odom_pose.header.frame_id = odom_topic;
+        odom_pose.pose.position.x = odom_data.pose.pose.position.x;
+        odom_pose.pose.position.y = odom_data.pose.pose.position.y;
+        odom_pose.pose.orientation = odom_data.pose.pose.orientation;
+        odom_robot_path.push_back(odom_pose);
+        odom_robot_path_msg.poses = odom_robot_path;
+        odom_robot_path_msg.header.stamp = msg->header.stamp;
+      }
     }
   }
 

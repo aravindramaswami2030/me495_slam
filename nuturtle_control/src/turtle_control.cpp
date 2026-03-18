@@ -113,8 +113,8 @@ private:
       prev_left = msg->left_encoder;
       prev_right = msg->right_encoder;
       first_joint_state = false;
-      first_left = msg -> left_encoder;
-      first_right = msg -> right_encoder;
+      first_left = msg->left_encoder;
+      first_right = msg->right_encoder;
       return;
     }
     auto dt = (rclcpp::Time(msg->stamp) - curr_time).seconds();

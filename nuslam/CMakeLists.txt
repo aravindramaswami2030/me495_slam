@@ -61,8 +61,10 @@ install(TARGETS
   landmarks
   DESTINATION lib/${PROJECT_NAME})
 
+include(CTest)
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
+  find_package(Catch2 3 REQUIRED)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
@@ -71,6 +73,11 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+  add_executable(test_circle_fit tests/circle_tests.cpp)
+  target_link_libraries(test_circle_fit Catch2::Catch2WithMain turtlelib::turtlelib)
+
+  # register the test with CTest, telling it what executable to run
+  add_test(NAME test_circle_fit COMMAND test_circle_fit)
 endif()
 
 ament_package()
