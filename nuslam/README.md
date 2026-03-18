@@ -39,7 +39,7 @@ You can control the motion of the turtlebot using the teleop twist keyboard, whi
 
 ## Images and Videos
 
-### Slam with no data association (simulation only)
+### Slam with known data association (simulation only)
 
 Example Screenshot: <img width="2560" height="1600" alt="slam" src="https://github.com/user-attachments/assets/7f458d15-16e7-42f4-a84b-6b8875bcf107" />
 
