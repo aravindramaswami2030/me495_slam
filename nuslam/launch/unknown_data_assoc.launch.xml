@@ -1,0 +1,55 @@
+<launch>
+    <arg name="robot" default="nusim" description="what to start"/>
+    <arg name="use_rviz" default="true" description="if true, launches rviz with a configuration that enables seeing the robot model, tf frames, and the odometry."/>
+    <arg name="rviz_config_file" default="config/slam.rviz"/>
+
+    <node pkg="teleop_twist_keyboard" exec="teleop_twist_keyboard" output="screen" launch-prefix="xterm -e"/>
+
+    <group if="$(eval '\'$(var robot)\'==\'nusim\'')">
+        <node pkg="nusim" exec="nusim">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <param from="$(find-pkg-share nusim)/config/basic_world.yaml"/>
+            <param from="$(find-pkg-share nusim)/config/sensor.yaml"/>
+        </node>
+        
+        <node pkg="nuslam" exec="ekf_slam" output="screen">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
+            <param name="sensor_topic" value="lidar_obstacles"/>
+        </node>
+
+        <node pkg="nuslam" exec="landmarks" output="screen"/>
+    
+        <node pkg="nuturtle_control" exec="odometry" name="blue_odometry">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
+        </node>
+        <node pkg="nuturtle_control" exec="odometry" name="green_odometry">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
+        </node>
+        <node pkg="nuturtle_control" exec="turtle_control">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <remap from="wheel_cmd" to="red/wheel_cmd"/>
+            <remap from="sensor_data" to="red/sensor_data"/>
+        </node>
+
+        <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+            <arg name="use_rviz" value="false"/>
+            <arg name="color" value="red"/>
+        </include>
+        <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+            <arg name="use_rviz" value="false"/>
+            <arg name="color" value="blue"/>
+        </include>
+        <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+            <arg name="use_rviz" value="false"/>
+            <arg name="color" value="green"/>
+        </include>        
+    </group>
+
+    <node pkg="tf2_ros" exec="static_transform_publisher" args="--x 0 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id nusim/world --child-frame-id map"/>
+
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuslam)/$(var rviz_config_file) --ros-args --log-level error" if="$(eval '\'$(var use_rviz)\'==\'true\'')"/>
+
+</launch>

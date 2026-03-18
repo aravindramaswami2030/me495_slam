@@ -9,6 +9,15 @@
 
 namespace turtlelib
 {
+
+// represents a candidate landmark via their range and bearing measurements from the robot
+struct Candidate
+{
+  double range; // range reading from the lidar
+  double bearing; // bearing measurement from lidar
+  int count; // number of times this landmark has been seen
+};
+
 class EKFSLAM {
 
 public:
@@ -73,6 +82,8 @@ private:
 
   int new_landmark_index;           // index of currently empty landmark spot
 
+  const double assoc_threshold = 5.99;           // chi square threshold
+
   arma::vec x;           // combined state and landmark estimate
 
   arma::Mat<double> sigma;           // covariance
@@ -103,6 +114,11 @@ private:
 
   int find_landmark(int j) const;
 
+  int associate_measurement(double range, double bearing);
+
+  std::vector<Candidate> candidates;
+  const int confirm_threshold = 5;
+  const double candidate_merge_dist = 0.1;
 };
 }
 

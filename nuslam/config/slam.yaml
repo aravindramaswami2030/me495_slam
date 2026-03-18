@@ -15,9 +15,10 @@
     wheel_right: "green/wheel_right_joint"
     odom_topic: "green_odom"
     path_topic: "slam_path"
+    publish_path: false
 
 /slam:
   ros__parameters:
-    N: 5
+    max_landmarks: 4
     wheel_left: "green/wheel_left_joint"
     wheel_right: "green/wheel_right_joint"

@@ -10,7 +10,7 @@
 ///   track_width (double): Distance between the wheels.
 ///   odom_topic (std::string): Topic name used to publish nav_msgs::msg::Odometry. Default is odom.
 ///   path_topic (std::string): Topic name used to publish nav_msgs::msg::Path. Default is odom_path.
-///
+///   publish_path (bool): Should this node publish a robot path on nav_msgs::msg::Path. Default is true
 /// @section PUBLISHES:
 ///   odom_topic (nav_msgs::msg::Odometry): Odometry message containing
 ///       estimated robot pose and twist. It is in the frame of odom_id.
@@ -65,6 +65,7 @@ public:
     track_width = declare_parameter<double>("track_width", -11.0);
     odom_topic = declare_parameter<std::string>("odom_topic", "odom");
     path_topic = declare_parameter<std::string>("path_topic", "odom_path");
+    publish_path = declare_parameter<bool>("publish_path", true);
     if ((radius == -11.0) || (track_width == -11.0) || (wheel_left == "-1") ||
       (wheel_right == "-1"))
     {
@@ -80,19 +81,23 @@ public:
     // setup publishers and subscribers
     joint_states_subscriber_ = create_subscription<sensor_msgs::msg::JointState>("joint_states", 10,
       std::bind(&Odometry::joint_callback, this, std::placeholders::_1));
+    // setup the robot path publisher if neccessary
     odom_publisher_ = create_publisher<nav_msgs::msg::Odometry>(odom_topic, 10);
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
-    dd_robot = turtlelib::DiffDrive(track_width, radius);
+    if (publish_path) {
+      odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>(path_topic, 10);
+      odom_robot_path_msg = nav_msgs::msg::Path();
+      odom_robot_path_msg.header.frame_id = odom_id;
+    }
     odom_data = nav_msgs::msg::Odometry();
     odom_data.header.frame_id = odom_id;
     odom_data.child_frame_id = body_id;
-    odom_robot_path_publisher_ = create_publisher<nav_msgs::msg::Path>(path_topic, 10);
-    odom_robot_path_msg = nav_msgs::msg::Path();
-    odom_robot_path_msg.header.frame_id = odom_id;
+    dd_robot = turtlelib::DiffDrive(track_width, radius);
     // setup services
     init_pose_srv_ = create_service<nuturtle_control::srv::InitialPose>("initial_pose",
       std::bind(&Odometry::initial_pose_callback, this, std::placeholders::_1,
       std::placeholders::_2));
+    path_timer = create_timer(1s, std::bind(&Odometry::path_timer_cb, this));
   }
 
 private:
@@ -104,6 +109,8 @@ private:
   double track_width;
   std::string odom_topic;
   std::string path_topic;
+  bool publish_path;
+  int path_counter = 0;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_states_subscriber_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_publisher_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
@@ -113,6 +120,14 @@ private:
   nav_msgs::msg::Path odom_robot_path_msg;
   rclcpp::Service<nuturtle_control::srv::InitialPose>::SharedPtr init_pose_srv_;
   std::vector<geometry_msgs::msg::PoseStamped> odom_robot_path;
+  rclcpp::TimerBase::SharedPtr path_timer;
+
+  void path_timer_cb()
+  {
+    if (publish_path) {
+      odom_robot_path_publisher_->publish(odom_robot_path_msg);
+    }
+  }
 
   void joint_callback(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
@@ -143,17 +158,21 @@ private:
     t.transform.rotation.z = q.z();
     t.transform.rotation.w = q.w();
     tf_broadcaster_->sendTransform(t);
-    // publish odometry robot path
-    geometry_msgs::msg::PoseStamped odom_pose;
-    odom_pose.header.stamp = msg->header.stamp;
-    odom_pose.header.frame_id = odom_id;
-    odom_pose.pose.position.x = odom_data.pose.pose.position.x;
-    odom_pose.pose.position.y = odom_data.pose.pose.position.y;
-    odom_pose.pose.orientation = odom_data.pose.pose.orientation;
-    odom_robot_path.push_back(odom_pose);
-    odom_robot_path_msg.poses = odom_robot_path;
-    odom_robot_path_msg.header.stamp = msg->header.stamp;
-    odom_robot_path_publisher_->publish(odom_robot_path_msg);
+    // publish odometry robot path if user specified
+    if (publish_path) {
+      path_counter++;
+      if ((path_counter % 100) == 0) {
+        geometry_msgs::msg::PoseStamped odom_pose;
+        odom_pose.header.stamp = msg->header.stamp;
+        odom_pose.header.frame_id = odom_topic;
+        odom_pose.pose.position.x = odom_data.pose.pose.position.x;
+        odom_pose.pose.position.y = odom_data.pose.pose.position.y;
+        odom_pose.pose.orientation = odom_data.pose.pose.orientation;
+        odom_robot_path.push_back(odom_pose);
+        odom_robot_path_msg.poses = odom_robot_path;
+        odom_robot_path_msg.header.stamp = msg->header.stamp;
+      }
+    }
   }
 
   void initial_pose_callback(

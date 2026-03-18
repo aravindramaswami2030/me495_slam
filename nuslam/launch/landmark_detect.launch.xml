@@ -1,0 +1,25 @@
+<launch>
+    <arg name="robot" default="nusim" description="what to start"/>
+    <arg name="use_rviz" default="true" description="if true, launches rviz with a configuration that enables seeing the robot model, tf frames, and the odometry."/>
+    <arg name="rviz_config_file" default="config/landmarks.rviz"/>
+
+    <group if="$(eval '\'$(var robot)\'==\'nusim\'')">
+        <node pkg="nusim" exec="nusim">
+            <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+            <param from="$(find-pkg-share nusim)/config/basic_world.yaml"/>
+            <param from="$(find-pkg-share nusim)/config/sensor.yaml"/>
+        </node>
+        
+        <node pkg="nuslam" exec="landmarks" output="screen">
+            <param name="use_sim" value="false"/>
+        </node>
+
+        <include file="$(find-pkg-share nuturtle_description)/launch/load_one.launch.xml" >
+            <arg name="use_rviz" value="false"/>
+            <arg name="color" value="red"/>
+        </include>
+    </group>
+
+    <node pkg="rviz2" exec="rviz2" on_exit="shutdown" args="-d $(find-pkg-share nuslam)/$(var rviz_config_file)" if="$(eval '\'$(var use_rviz)\'==\'true\'')"/>
+
+</launch>

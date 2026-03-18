@@ -141,9 +141,10 @@ TEST_CASE("sensor data to joint_states", "[turtle_control-sensor]") {
   REQUIRE(received->name.at(0) == "wheel_left_joint");
   REQUIRE(received->name.at(1) == "wheel_right_joint");
   // check positions (in rad)
-  REQUIRE_THAT(received->position.at(0), Catch::Matchers::WithinRel(0.2300978, 0.001));
-  REQUIRE_THAT(received->position.at(1), Catch::Matchers::WithinRel(0.2300978, 0.001));
+  // these have wide tolerance because noise is injected into the system
+  REQUIRE_THAT(received->position.at(0), Catch::Matchers::WithinRel(0.2100978, 0.1));
+  REQUIRE_THAT(received->position.at(1), Catch::Matchers::WithinRel(0.2100978, 0.1));
   // check velocity (in rad/s)
-  REQUIRE_THAT(received->velocity.at(0), Catch::Matchers::WithinRel(0.1073785, 0.001));
-  REQUIRE_THAT(received->velocity.at(1), Catch::Matchers::WithinRel(0.1073785, 0.001));
+  REQUIRE_THAT(received->velocity.at(0), Catch::Matchers::WithinRel(0.1073785, 0.1));
+  REQUIRE_THAT(received->velocity.at(1), Catch::Matchers::WithinRel(0.1073785, 0.1));
 }

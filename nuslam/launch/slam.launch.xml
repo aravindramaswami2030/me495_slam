@@ -1,5 +1,4 @@
 <launch>
-    <arg name="robot" default="nusim" description="what to start"/>
     <arg name="use_rviz" default="true" description="if true, launches rviz with a configuration that enables seeing the robot model, tf frames, and the odometry."/>
     <arg name="rviz_config_file" default="config/slam.rviz"/>
 

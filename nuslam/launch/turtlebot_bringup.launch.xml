@@ -1,0 +1,32 @@
+<launch>
+    <node pkg="numsr_turtlebot" exec="numsr_turtlebot"/>
+
+    <include file="$(find-pkg-share hls_lfcd_lds_driver)/launch/hlds_laser.launch.py">
+        <arg name="port" value="/dev/ttyUSB0"/>
+    </include>
+
+    <node pkg="nuslam" exec="ekf_slam" output="screen">
+        <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+        <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
+        <param name="sensor_topic" value="lidar_obstacles"/>
+    </node>
+
+    <node pkg="nuslam" exec="landmarks" output="screen">
+        <remap from="lidar" to="/scan"/>
+        <param name="use_sim" value="false"/>
+    </node>
+
+    <node pkg="nuturtle_control" exec="odometry" name="blue_odometry">
+        <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+        <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
+    </node>
+    <node pkg="nuturtle_control" exec="odometry" name="green_odometry">
+        <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+        <param from="$(find-pkg-share nuslam)/config/slam.yaml"/>
+    </node>
+    <node pkg="nuturtle_control" exec="turtle_control">
+        <param from="$(find-pkg-share nuturtle_description)/config/diff_params.yaml"/>
+    </node>  
+</launch>
+
+  

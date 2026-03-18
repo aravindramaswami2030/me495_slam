@@ -2,10 +2,26 @@
   ros__parameters:
     arena_x: 4.0
     arena_y: 4.0
-    x0: -0.6
-    y0: 0.3
-    theta0: 1.28
-    obstacles.x: [-0.8, 1.7, 0.5, -1.5, -0.6]
-    obstacles.y: [-0.7, -0.8, 0.8, -1.5, 1.5]
+    x0: 0.0
+    y0: 0.0
+    theta0: 0.0
+    #obstacles.x: [-0.8, 1.7, 0.5, -1.5, -0.6]
+    #obstacles.y: [-0.7, -0.8, 0.8, -1.5, 1.5]
+    # test 1
+    #obstacles.x: [ 0.8,  0.8, -0.8, -0.8 ]
+    #obstacles.y: [ 0.8, -0.8,  0.8, -0.8 ]
+    # test 2
+    obstacles.x: [ -0.582, 0.358,  0.2852,  -0.582]
+    obstacles.y: [ 0.2519,  -0.3612,  0.28799, -0.36]
     obstacles.r: 0.038
-    draw_only: false
+
+/nuwalls:
+  ros__parameters:
+    arena_x: 4.0
+    arena_y: 4.0
+    x0: 0.0
+    y0: 0.0
+    theta0: 0.0
+    obstacles.x: [ -0.55, 0.45,  0.47,  -0.57]
+    obstacles.y: [ 0.49,  0.47,  -0.48, -0.49]
+    obstacles.r: 0.038
