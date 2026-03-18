@@ -50,7 +50,7 @@ Example Video (running in simulation with known data association):
 
 ### Slam with unknown data association (simulation)
 
-Video:
+Video: [Screencast from 2026-03-18 01-16-47.webm](https://github.com/user-attachments/assets/456750af-dc41-40a2-9c21-63aa4d3d3f94)
 
 Odometry error:
 
