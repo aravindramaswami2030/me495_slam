@@ -74,7 +74,9 @@ theta: 0.2 (degrees)
 
 ### Slam on the real robot
 
-Rviz screenshot:
+Rviz screenshot: 
+
+<img width="2560" height="1600" alt="Screenshot from 2026-03-15 19-48-36" src="https://github.com/user-attachments/assets/53fe3334-24c9-47ed-97cf-12289ec39034" />
 
 Video:
 
